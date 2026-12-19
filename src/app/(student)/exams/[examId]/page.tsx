@@ -10,7 +10,7 @@ import { requireRole } from "@/lib/auth/session";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { getAttemptIdState, getExamForStudent } from "@/features/attempts/service";
 import { StartExamButton } from "@/features/attempts/components/start-exam-button";
-import { BackLink } from "@/features/attempts/components/back-link";
+import { BackLink } from "@/components/layout/back-link";
 import { getSubject } from "@/features/curriculum/service";
 import { arabicCount } from "@/lib/arabic-count";
 import { getStudentGrade } from "@/features/students/service";

@@ -7,6 +7,7 @@ import { DomainError } from "@/lib/server/errors";
 import { COLLECTIONS, type AttemptStatus } from "@/types/firestore";
 import { settleExpiredAttempts } from "@/features/attempts/service";
 import { gradeOf, type GradeId } from "@/lib/grades";
+import { averageOf, percentageOf } from "@/features/exams/percentage";
 import { assertInWorkspace, inWorkspace, type Actor } from "@/lib/workspace";
 
 export interface StudentRow {
@@ -18,6 +19,7 @@ export interface StudentRow {
   attempts: number;
   completed: number;
   inProgress: number;
+  averagePercentage: number | null;
 }
 
 export interface StudentAttemptRow {
@@ -38,14 +40,14 @@ export async function listStudents(db: Firestore, workspaceId: string): Promise<
     db.collection(COLLECTIONS.users).where("workspaceId", "==", workspaceId).where("role", "==", "STUDENT").get(),
     db.collection(COLLECTIONS.attempts).where("workspaceId", "==", workspaceId).get(),
   ]);
-  const byStudent = new Map<string, { total: number; completed: number; inProgress: number }>();
+  const byStudent = new Map<string, { total: number; inProgress: number; percentages: number[] }>();
   for (const a of attempts.docs) {
     const d = a.data();
     if (d.superseded) continue;
-    const row = byStudent.get(d.studentId) ?? { total: 0, completed: 0, inProgress: 0 };
+    const row = byStudent.get(d.studentId) ?? { total: 0, inProgress: 0, percentages: [] };
     row.total++;
     if (d.status === "IN_PROGRESS") row.inProgress++;
-    else row.completed++;
+    else row.percentages.push(percentageOf(d.score ?? 0, d.maxScore ?? 0));
     byStudent.set(d.studentId, row);
   }
   return users.docs
@@ -53,7 +55,7 @@ export async function listStudents(db: Firestore, workspaceId: string): Promise<
     .filter((doc) => doc.data().approval !== "PENDING")
     .map((doc) => {
       const d = doc.data();
-      const counts = byStudent.get(doc.id) ?? { total: 0, completed: 0, inProgress: 0 };
+      const counts = byStudent.get(doc.id) ?? { total: 0, inProgress: 0, percentages: [] };
       return {
         uid: doc.id,
         displayName: d.displayName ?? "",
@@ -61,8 +63,9 @@ export async function listStudents(db: Firestore, workspaceId: string): Promise<
         isActive: d.isActive === true,
         grade: gradeOf(d.grade),
         attempts: counts.total,
-        completed: counts.completed,
+        completed: counts.percentages.length,
         inProgress: counts.inProgress,
+        averagePercentage: averageOf(counts.percentages),
       };
     })
     .sort((a, b) => a.displayName.localeCompare(b.displayName, "ar"));
@@ -333,7 +336,7 @@ export async function getStudentStats(db: Firestore, workspaceId: string, uid: s
 
     const score = (a.score as number) ?? 0;
     const maxScore = (a.maxScore as number) ?? 0;
-    const percentage = maxScore > 0 ? Math.round((score / maxScore) * 1000) / 10 : 0;
+    const percentage = percentageOf(score, maxScore);
     const started = a.startedAt ? (a.startedAt as Timestamp).toMillis() : null;
     const submitted = a.submittedAt ? (a.submittedAt as Timestamp).toMillis() : null;
     const subjectId = (a.subjectId as string) ?? (examById.get(examId)?.subjectId as string) ?? "";
@@ -357,12 +360,11 @@ export async function getStudentStats(db: Firestore, workspaceId: string, uid: s
 
   exams.sort((x, y) => (y.submittedAtMs ?? 0) - (x.submittedAtMs ?? 0));
   const pcts = exams.map((e) => e.percentage);
-  const avg = pcts.length ? Math.round((pcts.reduce((s, p) => s + p, 0) / pcts.length) * 10) / 10 : null;
 
   return {
     completed: finished.length,
     inProgress: current.length - finished.length,
-    averagePercentage: avg,
+    averagePercentage: averageOf(pcts),
     bestPercentage: pcts.length ? Math.max(...pcts) : null,
     worstPercentage: pcts.length ? Math.min(...pcts) : null,
     totalMinutes: exams.reduce((s, e) => s + (e.durationMinutes ?? 0), 0),

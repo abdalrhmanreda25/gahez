@@ -12,7 +12,7 @@ export async function PendingRegistrations({ actor }: { actor: Actor }) {
   return (
     <section aria-labelledby="pending-registrations" className="space-y-4 rounded-2xl border border-warning/40 bg-warning/5 p-5 sm:p-6">
       <div className="space-y-1">
-        <h2 id="pending-registrations" className="font-bold text-foreground">
+        <h2 id="pending-registrations" className="text-xl font-bold">
           طلبات تسجيل جديدة ({requests.length})
         </h2>
         <p className="text-sm text-muted-foreground">لا يستطيع صاحب الطلب الدخول قبل موافقتك.</p>
@@ -26,7 +26,12 @@ export async function PendingRegistrations({ actor }: { actor: Actor }) {
                 <StatusBadge tone={r.accountType === "TEACHER" ? "warning" : "neutral"}>{r.accountType === "TEACHER" ? "مدرس" : "طالب"}</StatusBadge>
               </div>
               <p className="text-sm break-all text-muted-foreground">
-                {r.grade && `${gradeLabel(r.grade)} · `}
+                {r.grade && (
+                  <>
+                    {gradeLabel(r.grade)}
+                    <br />
+                  </>
+                )}
                 <bdi dir="ltr">{r.email}</bdi>
               </p>
             </div>

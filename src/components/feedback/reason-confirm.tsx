@@ -30,7 +30,7 @@ export function ReasonConfirm({
 
   return (
     <>
-      <Button type="button" variant={variant} size="sm" disabled={disabled || pending} onClick={() => dialogRef.current?.showModal()}>
+      <Button type="button" variant={variant} disabled={disabled || pending} onClick={() => dialogRef.current?.showModal()}>
         {trigger}
       </Button>
       <dialog ref={dialogRef} aria-labelledby={`${id}-title`} className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40">

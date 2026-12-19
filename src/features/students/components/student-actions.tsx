@@ -30,7 +30,7 @@ export function ReopenAllButton({ examId }: { examId: string }) {
   const router = useRouter();
   return (
     <ReasonConfirm
-      trigger="إعادة فتح الامتحان لكل الطلاب"
+      trigger="إعادة للجميع"
       title="إعادة الامتحان لكل الطلاب؟"
       description="كل محاولة منتهية تُنقل مع نتيجتها إلى السجل، ويستطيع كل طالب البدء من جديد. المحاولات الجارية لا تتأثر."
       confirmLabel="إعادة الفتح للجميع"
@@ -59,7 +59,6 @@ export function ActiveToggle({ uid, isActive }: { uid: string; isActive: boolean
   return (
     <Button
       type="button"
-      size="sm"
       variant={isActive ? "outline" : "default"}
       disabled={pending}
       onClick={() =>

@@ -65,7 +65,7 @@ export function SubjectForm({ subject }: { subject?: SubjectDto }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
-      <FormSection title="بيانات المادة" description="المادة هي وحدة المنهج الأساسية. نطاق المنهج والسنة الدراسية يُدخلان هنا ولا يفرضهما النظام.">
+      <FormSection title="بيانات المادة">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="nameAr" label="اسم المادة بالعربية" error={errors.nameAr?.message}>
             <input id="nameAr" className={inputClass} aria-invalid={Boolean(errors.nameAr)} {...register("nameAr")} />

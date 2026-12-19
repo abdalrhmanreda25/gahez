@@ -1,10 +1,9 @@
 "use client";
 
-import { PackagePlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/layout/page-header";
+import { arabicCount } from "@/lib/arabic-count";
 import { reportResult } from "@/lib/client/result";
 import { importContentPackAction } from "../actions";
 
@@ -13,15 +12,16 @@ export interface ReadyExam {
   titleAr: string;
   questionCount: number;
   durationMinutes: number;
-  added: boolean;
 }
 
-/** Exams shipped with the app. One click adds the chapter, questions, and a published exam with a code. */
+/**
+ * Exams shipped with the app that this teacher has not added yet. One click adds the chapter, questions,
+ * and a published exam with a code; it then moves to the published list, where its code is shown.
+ */
 export function ReadyExams({ packs }: { packs: ReadyExam[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [running, setRunning] = useState<string | null>(null);
-  const [codes, setCodes] = useState<Record<string, string>>({});
 
   const add = (id: string) => {
     setRunning(id);
@@ -30,44 +30,29 @@ export function ReadyExams({ packs }: { packs: ReadyExam[] }) {
       setRunning(null);
       const published = result.ok && result.data.status === "published" ? result.data : null;
       if (reportResult(result, published ? `تم نشر الامتحان. كود الدخول: ${published.accessCode}` : "الامتحان موجود بالفعل.")) {
-        if (published) setCodes((current) => ({ ...current, [id]: published.accessCode }));
         router.refresh();
       }
     });
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+    <section className="space-y-4">
       <div className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <PackagePlus className="size-5" aria-hidden="true" />
-          امتحانات جاهزة
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          زر واحد يضيف الفصل والأسئلة وينشر الامتحان ويولّد كود الدخول. قد يستغرق دقيقة.
-        </p>
+        <h2 className="text-xl font-bold">امتحانات جاهزة</h2>
+        <p className="text-muted-foreground">زر واحد ينشر الامتحان بكل أسئلته ويعطيك الكود. قد يستغرق دقيقة.</p>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="divide-y divide-border rounded-2xl border border-dashed border-input">
         {packs.map((pack) => (
-          <li key={pack.id} className="flex flex-col justify-between gap-3 rounded-xl border border-border p-4">
-            <div className="space-y-1">
-              <p className="font-medium leading-relaxed">{pack.titleAr}</p>
-              <p className="text-xs text-muted-foreground">
-                {pack.questionCount} سؤال · {pack.durationMinutes} دقيقة
+          <li key={pack.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 sm:p-5">
+            <div className="min-w-0 flex-1 basis-60 space-y-1">
+              <p className="leading-relaxed font-bold">{pack.titleAr}</p>
+              <p className="text-sm text-muted-foreground">
+                {arabicCount(pack.questionCount, "question")} في {arabicCount(pack.durationMinutes, "minute")}
               </p>
-              {codes[pack.id] && (
-                <p className="text-sm">
-                  كود الدخول: <span dir="ltr" className="font-mono font-bold tracking-widest">{codes[pack.id]}</span>
-                </p>
-              )}
             </div>
-            {pack.added ? (
-              <StatusBadge tone="success">مضاف</StatusBadge>
-            ) : (
-              <Button type="button" disabled={pending} onClick={() => add(pack.id)}>
-                {running === pack.id ? "جارٍ الإضافة..." : pending ? "انتظر انتهاء الإضافة" : "إضافة ونشر"}
-              </Button>
-            )}
+            <Button type="button" variant="outline" disabled={pending} onClick={() => add(pack.id)} className="w-full sm:w-auto">
+              {running === pack.id ? "جارٍ الإضافة..." : "إضافة ونشر"}
+            </Button>
           </li>
         ))}
       </ul>

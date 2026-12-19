@@ -12,7 +12,7 @@ import { reportResult } from "@/lib/client/result";
 import { saveAnswerAction, submitAttemptAction } from "../actions";
 import { formatRemaining } from "../time";
 import { arabicCount } from "@/lib/arabic-count";
-import { BackLink } from "./back-link";
+import { BackLink } from "@/components/layout/back-link";
 import { FullscreenControl } from "./fullscreen-control";
 import type { AttemptView } from "../service";
 import { MixedText } from "@/components/feedback/mixed-text";

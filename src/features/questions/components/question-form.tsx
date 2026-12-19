@@ -161,12 +161,12 @@ export function QuestionForm({ catalog, question }: { catalog: Catalog; question
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         {locked && (
           <div role="status" className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm">
-            هذا السؤال مستخدم في امتحان منشور أو مغلق. محتواه مقفل ولا يمكن تغييره حتى لا يتغير تاريخ الامتحانات.
+            هذا السؤال مستخدم في امتحان منشور أو مغلق. محتواه مقفل حتى لا تتغير نتائج الطلاب.
             يمكن تعديل الدرس والصعوبة والحالة فقط. الحقول المقفلة: {lockedFieldList}.
           </div>
         )}
 
-        <FormSection title="التصنيف" description="يحدد مكان السؤال في المنهج وأين يظهر في بناء الامتحانات.">
+        <FormSection title="التصنيف" description="السؤال يظهر في امتحانات مادته فقط.">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="subjectId" label="المادة" error={errors.subjectId?.message}>
               <select
@@ -274,7 +274,7 @@ export function QuestionForm({ catalog, question }: { catalog: Catalog; question
           />
         </FormSection>
 
-        <FormSection title="الخيارات والإجابة الصحيحة" description="حدد الخيار الصحيح بالدائرة بجانبه. الإجابة الصحيحة لا تظهر للطالب أبدًا.">
+        <FormSection title="الخيارات والإجابة الصحيحة" description="حدد الخيار الصحيح بالدائرة بجانبه. لا يراه الطالب أثناء الامتحان.">
           <ul className="space-y-3">
             {fields.map((field, index) => (
               <li key={field.id} className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-center">
@@ -333,7 +333,7 @@ export function QuestionForm({ catalog, question }: { catalog: Catalog; question
           {errors.correctIndex?.message && <p role="alert" className="text-xs text-destructive">{errors.correctIndex.message}</p>}
         </FormSection>
 
-        <FormSection title="الشرح" description="يظهر للطالب بعد التسليم فقط إذا فعّل المشرف ذلك في الامتحان.">
+        <FormSection title="الشرح" description="يظهر للطالب بعد التسليم إذا سمحت بذلك في إعدادات الامتحان.">
           <Field id="explanationAr" label="الشرح بالعربية">
             <textarea id="explanationAr" className={textareaClass} disabled={locked} {...register("explanationAr")} />
           </Field>

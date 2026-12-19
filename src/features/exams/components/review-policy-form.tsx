@@ -17,7 +17,7 @@ export function ReviewPolicyForm({ examId, initial }: { examId: string; initial:
   const toggle = (key: keyof ReviewPolicy) => setPolicy((p) => ({ ...p, [key]: !p[key] }));
 
   return (
-    <FormSection title="ما يراه الطالب بعد التسليم" description="يمكن تغييره بعد النشر. لا يغيّر الأسئلة ولا الدرجات، ويُطبَّق على كل النتائج عند عرضها.">
+    <FormSection title="ما يراه الطالب بعد التسليم" description="يسري فورًا على كل من أدى الامتحان.">
       <div className="grid gap-3">
         {(
           [

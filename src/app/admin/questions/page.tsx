@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { listSubjects } from "@/features/curriculum/service";
 import { examUsageByQuestion, listQuestions } from "@/features/questions/service";
+import { arabicCount } from "@/lib/arabic-count";
 import { DIFFICULTY_AR, QUESTION_STATUS_AR, QUESTION_TYPE_AR } from "@/lib/labels";
 import { QUESTION_STATUSES } from "@/types/firestore";
 import { ImportDialog } from "@/features/import/components/import-dialog";
@@ -27,7 +28,7 @@ export default function QuestionsPage({
     <>
       <PageHeader
         title="بنك الأسئلة"
-        description="أسئلة قابلة لإعادة الاستخدام في عدة امتحانات. محتوى السؤال يُقفل بعد استخدامه في امتحان منشور."
+        description="اكتب السؤال مرة واحدة واستخدمه في أكثر من امتحان."
         actions={
           <>
             <ImportDialog kind="questions" />
@@ -58,6 +59,8 @@ async function QuestionsContent({
   ]);
   const subjectName = new Map(subjects.map((s) => [s.id, s.nameAr]));
   const usage = await examUsageByQuestion(db, ws);
+  const isLocked = (id: string) => (usage.get(id) ?? []).some((u) => u.examStatus !== "DRAFT");
+  const anyLocked = questions.some((q) => isLocked(q.id));
 
   return (
     <div className="space-y-4">
@@ -97,31 +100,38 @@ async function QuestionsContent({
           action={<Link href="/admin/questions/new" className={buttonVariants()}>سؤال جديد</Link>}
         />
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-          {questions.map((q) => {
-            const locked = (usage.get(q.id) ?? []).some((u) => u.examStatus !== "DRAFT");
-            return (
-              <li key={q.id}>
-                <Link href={`/admin/questions/${q.id}`} className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-muted/40">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="truncate font-medium">
-                      <MixedText text={q.statementAr || q.statement} />
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {subjectName.get(q.subjectId) ?? "—"} · {QUESTION_TYPE_AR[q.type]} · {DIFFICULTY_AR[q.difficulty]}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    {locked && <StatusBadge tone="warning">مقفل</StatusBadge>}
-                    <StatusBadge tone={q.status === "READY" ? "success" : q.status === "ARCHIVED" ? "neutral" : "primary"}>
-                      {QUESTION_STATUS_AR[q.status]}
-                    </StatusBadge>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <p className="text-muted-foreground">
+            {arabicCount(questions.length, "question")}
+            {anyLocked && ". السؤال المقفل موجود في امتحان منشور، فلا يتغير محتواه."}
+          </p>
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            {questions.map((q) => {
+              const locked = isLocked(q.id);
+              return (
+                <li key={q.id}>
+                  <Link href={`/admin/questions/${q.id}`} className="flex flex-wrap items-center justify-between gap-3 p-4 outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted sm:px-5">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="truncate font-medium">
+                        <MixedText text={q.statementAr || q.statement} />
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {subjectName.get(q.subjectId) ?? "مادة محذوفة"}، {DIFFICULTY_AR[q.difficulty]}
+                        {q.type === "TRUE_FALSE" && `، ${QUESTION_TYPE_AR.TRUE_FALSE}`}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      {locked && <StatusBadge tone="neutral">مقفل</StatusBadge>}
+                      {q.status !== "READY" && (
+                        <StatusBadge tone={q.status === "ARCHIVED" ? "neutral" : "warning"}>{QUESTION_STATUS_AR[q.status]}</StatusBadge>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </div>
   );

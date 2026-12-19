@@ -8,5 +8,9 @@ describe("Arabic counted nouns", () => {
     ]);
     expect(arabicCount(40, "question")).toBe("40 سؤالًا");
     expect(arabicCount(60, "minute")).toBe("60 دقيقة");
+    expect([1, 2, 5, 12].map((n) => arabicCount(n, "student"))).toEqual(["طالب واحد", "طالبان", "5 طلاب", "12 طالبًا"]);
+    expect([2, 3, 11].map((n) => arabicCount(n, "chapter"))).toEqual(["فصلان", "3 فصول", "11 فصلًا"]);
+    expect([1, 4].map((n) => arabicCount(n, "lesson"))).toEqual(["درس واحد", "4 دروس"]);
+    expect([1, 2, 3].map((n) => arabicCount(n, "time"))).toEqual(["مرة واحدة", "مرتين", "3 مرات"]);
   });
 });

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "إضافة مادة" };
 export default function NewSubjectPage() {
   return (
     <>
-      <PageHeader title="إضافة مادة" description="بعد الحفظ تضيف الفصول والدروس من صفحة المادة." />
+      <PageHeader back={{ href: "/admin/subjects", label: "كل المواد" }} title="إضافة مادة" description="بعد الحفظ تضيف الفصول والدروس من صفحة المادة." />
       <SubjectForm />
     </>
   );

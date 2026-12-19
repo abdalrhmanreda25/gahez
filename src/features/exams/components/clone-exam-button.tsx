@@ -9,7 +9,7 @@ export function CloneExamButton({ examId }: { examId: string }) {
   const router = useRouter();
   return (
     <ConfirmAction
-      trigger="إنشاء نسخة للتعديل"
+      trigger="إنشاء نسخة"
       title="إنشاء نسخة جديدة من الامتحان؟"
       description="تُنشأ مسودة بنفس الإعدادات والأسئلة، بأحدث محتوى من بنك الأسئلة (مثل الصور المضافة). الامتحان الحالي ونتائجه لا تتغير. بعد نشر النسخة الجديدة يمكنك إغلاق القديم."
       confirmLabel="إنشاء النسخة"

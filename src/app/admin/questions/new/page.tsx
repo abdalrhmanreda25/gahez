@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "سؤال جديد" };
 export default function NewQuestionPage() {
   return (
     <>
-      <PageHeader title="سؤال جديد" description="يُضاف السؤال إلى البنك. يُختار لاحقًا عند بناء امتحان." />
+      <PageHeader back={{ href: "/admin/questions", label: "بنك الأسئلة" }} title="سؤال جديد" description="يُحفظ في بنك الأسئلة، ثم تختاره عند إنشاء أي امتحان." />
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
         <NewQuestionContent />
       </Suspense>

@@ -2,6 +2,8 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Disclosure } from "@/components/layout/disclosure";
+import { gradeLabel } from "@/lib/grades";
 import { PageHeader, StatusBadge } from "@/components/layout/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAdminDb } from "@/lib/firebase/admin";
@@ -35,26 +37,25 @@ async function SubjectDetailContent({ params }: { params: Promise<{ subjectId: s
   return (
     <>
       <PageHeader
+        back={{ href: "/admin/subjects", label: "كل المواد" }}
         title={subject.nameAr}
-        description={`${subject.curriculum} · ${subject.academicYear}`}
-        actions={<StatusBadge tone={subject.isActive ? "success" : "neutral"}>{subject.isActive ? "ظاهرة للطلاب" : "مخفية"}</StatusBadge>}
+        description={gradeLabel(subject.grade)}
+        actions={!subject.isActive && <StatusBadge tone="neutral">مخفية عن الطلاب</StatusBadge>}
       />
       <div className="space-y-10">
         <section className="space-y-4">
-          <h2 className="text-lg font-bold">بيانات المادة</h2>
-          <SubjectForm subject={subject} />
-        </section>
-        <section className="space-y-4">
-          <h2 className="text-lg font-bold">الفصول والدروس</h2>
-          <p className="text-sm text-muted-foreground">
-            لإخفاء فصل أو درس، ألغِ تحديد «ظاهر» بدلًا من حذفه. الأسئلة المرتبطة به تبقى محفوظة.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <ImportDialog kind="chapters" />
-            <ImportDialog kind="lessons" />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold">الفصول والدروس</h2>
+            <div className="flex flex-wrap gap-2">
+              <ImportDialog kind="chapters" />
+              <ImportDialog kind="lessons" />
+            </div>
           </div>
           <CurriculumManager subjectId={subjectId} chapters={chapters} lessons={subjectLessons} />
         </section>
+        <Disclosure title="بيانات المادة" hint="الاسم والصف والسنة الدراسية، وظهورها للطلاب.">
+          <SubjectForm subject={subject} />
+        </Disclosure>
       </div>
     </>
   );

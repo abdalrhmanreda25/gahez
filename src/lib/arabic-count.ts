@@ -12,6 +12,10 @@ const NOUNS = {
   question: { one: "سؤال واحد", two: "سؤالان", few: "أسئلة", many: "سؤالًا", other: "سؤال" },
   minute: { one: "دقيقة واحدة", two: "دقيقتان", few: "دقائق", many: "دقيقة", other: "دقيقة" },
   point: { one: "درجة واحدة", two: "درجتان", few: "درجات", many: "درجة", other: "درجة" },
+  student: { one: "طالب واحد", two: "طالبان", few: "طلاب", many: "طالبًا", other: "طالب" },
+  chapter: { one: "فصل واحد", two: "فصلان", few: "فصول", many: "فصلًا", other: "فصل" },
+  lesson: { one: "درس واحد", two: "درسان", few: "دروس", many: "درسًا", other: "درس" },
+  time: { one: "مرة واحدة", two: "مرتين", few: "مرات", many: "مرة", other: "مرة" },
 } satisfies Record<string, Noun>;
 
 const rules = new Intl.PluralRules("ar");

@@ -1,8 +1,8 @@
 "use client";
 
-import { UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { Disclosure } from "@/components/layout/disclosure";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Field } from "@/components/forms/field";
@@ -22,13 +22,9 @@ export function AddStudentForm() {
   const [pending, start] = useTransition();
 
   return (
-    <details className="group rounded-2xl border border-border bg-card p-5">
-      <summary className="flex cursor-pointer list-none items-center gap-2 font-bold">
-        <UserPlus className="size-5" aria-hidden="true" />
-        إضافة طالب
-      </summary>
+    <Disclosure title="إضافة طالب" hint="أنشئ له حسابًا ببريد وكلمة مرور يدخل بهما.">
       <form
-        className="mt-4 space-y-4"
+        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
           start(async () => {
@@ -68,6 +64,6 @@ export function AddStudentForm() {
           {pending ? "جارٍ الإضافة..." : "إضافة الطالب"}
         </Button>
       </form>
-    </details>
+    </Disclosure>
   );
 }

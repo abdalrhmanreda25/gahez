@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "امتحان جديد" };
 export default function NewExamPage() {
   return (
     <>
-      <PageHeader title="امتحان جديد" description="يُنشأ كمسودة. تضيف الأسئلة وتنشره من الصفحة التالية." />
+      <PageHeader back={{ href: "/admin/exams", label: "كل الامتحانات" }} title="امتحان جديد" description="اكتب بياناته أولًا، ثم أضف الأسئلة وانشره من الصفحة التالية." />
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
         <NewExamContent />
       </Suspense>

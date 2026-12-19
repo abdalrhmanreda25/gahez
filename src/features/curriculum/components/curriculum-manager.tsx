@@ -1,12 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Disclosure } from "@/components/layout/disclosure";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
 import { checkboxClass, inputClass } from "@/components/forms/styles";
+import { StatusBadge } from "@/components/layout/page-header";
+import { arabicCount } from "@/lib/arabic-count";
 import { reportResult } from "@/lib/client/result";
 import { createChapterAction, createLessonAction, updateChapterAction, updateLessonAction } from "../actions";
 import type { ChapterDto, LessonDto } from "../service";
@@ -110,15 +114,16 @@ export function CurriculumManager({
   chapters: ChapterDto[];
   lessons: LessonDto[];
 }) {
+  // Decided once, so the form does not close between the first chapter and the second.
+  const [startOpen] = useState(chapters.length === 0);
   return (
     <div className="space-y-6">
-      <div className="space-y-3 rounded-2xl border border-dashed border-border bg-card p-4">
-        <h3 className="text-sm font-bold">إضافة فصل</h3>
+      <Disclosure title="إضافة فصل" defaultOpen={startOpen}>
         <ItemForm kind="chapter" parentIds={{ subjectId }} submitLabel="إضافة الفصل" />
-      </div>
+      </Disclosure>
 
       {chapters.length === 0 && (
-        <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">لا توجد فصول بعد. أضف الفصل الأول لبدء بناء المنهج.</p>
+        <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">لا توجد فصول بعد. أضف الفصل الأول، ثم دروسه.</p>
       )}
 
       {chapters.map((chapter) => {
@@ -127,10 +132,11 @@ export function CurriculumManager({
           <article key={chapter.id} className="space-y-4 rounded-2xl border border-border bg-card p-5">
             <header className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="font-bold">{chapter.titleAr}</h3>
-                <p className="text-xs text-muted-foreground">
-                  الترتيب {chapter.order} · {chapter.isActive ? "ظاهر" : "مخفي"} · {chapterLessons.length} درس
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-lg font-bold">{chapter.titleAr}</h3>
+                  {!chapter.isActive && <StatusBadge tone="neutral">مخفي</StatusBadge>}
+                </div>
+                <p className="text-sm text-muted-foreground">{chapterLessons.length === 0 ? "لا توجد دروس بعد" : arabicCount(chapterLessons.length, "lesson")}</p>
               </div>
               <details className="text-sm">
                 <summary className="cursor-pointer font-medium text-primary">تعديل الفصل</summary>
@@ -151,8 +157,9 @@ export function CurriculumManager({
                   <details>
                     <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sm">
                       <span className="font-medium">{lesson.titleAr}</span>
-                      <span className="text-xs text-muted-foreground">
-                        الترتيب {lesson.order} · {lesson.isActive ? "ظاهر" : "مخفي"}
+                      <span className="flex items-center gap-3 text-muted-foreground">
+                        {!lesson.isActive && <StatusBadge tone="neutral">مخفي</StatusBadge>}
+                        تعديل
                       </span>
                     </summary>
                     <div className="mt-3">

@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/layout/app-header";
-import { AdminNav } from "@/components/layout/admin-nav";
+import { AdminSidebar } from "@/components/layout/admin-sidebar";
 import { requireRole } from "@/lib/auth/session";
 
 /**
@@ -19,10 +18,11 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   const user = await requireRole("ADMIN");
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-background">
-      <AppHeader user={user} homeHref="/admin" />
-      <AdminNav />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+    <div className="flex min-h-dvh flex-1 flex-col bg-background lg:flex-row">
+      <AdminSidebar name={user.displayName ?? ""} email={user.email ?? ""} />
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+        <div className="mx-auto w-full max-w-5xl">{children}</div>
+      </main>
     </div>
   );
 }

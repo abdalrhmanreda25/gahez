@@ -10,7 +10,7 @@ import { getAdminDb } from "@/lib/firebase/admin";
 import { arabicCount } from "@/lib/arabic-count";
 import { getSubject } from "@/features/curriculum/service";
 import { listStudentExams } from "@/features/attempts/student-exams";
-import { BackLink } from "@/features/attempts/components/back-link";
+import { BackLink } from "@/components/layout/back-link";
 import { ExamRow } from "@/features/attempts/components/exam-row";
 import { SubjectIcon } from "@/features/attempts/components/subject-icon";
 import { getStudentGrade } from "@/features/students/service";

@@ -8,7 +8,6 @@ import { getAdminDb } from "@/lib/firebase/admin";
 import { listChapters, listLessons, listSubjects } from "@/features/curriculum/service";
 import { getQuestionDetail } from "@/features/questions/service";
 import { QuestionForm } from "@/features/questions/components/question-form";
-import { EXAM_STATUS_AR } from "@/lib/labels";
 import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "تعديل السؤال" };
@@ -39,13 +38,11 @@ async function QuestionDetailContent({ params }: { params: Promise<{ questionId:
     chapters: chapters.map((c) => ({ id: c.id, subjectId: c.subjectId, titleAr: c.titleAr })),
     lessons: lessons.map((l) => ({ id: l.id, chapterId: l.chapterId, subjectId: l.subjectId, titleAr: l.titleAr })),
   };
-  const usedIn = [...new Set(question.lockedBy.map((u) => EXAM_STATUS_AR[u.examStatus as keyof typeof EXAM_STATUS_AR] ?? u.examStatus))];
 
   return (
     <>
-      <PageHeader
-        title="تعديل السؤال"
-        description={usedIn.length ? `مستخدم في امتحانات: ${usedIn.join("، ")}` : "لم يُستخدم في أي امتحان منشور بعد."}
+      <PageHeader back={{ href: "/admin/questions", label: "بنك الأسئلة" }} title="تعديل السؤال"
+        description={question.locked ? undefined : "لم يُستخدم في أي امتحان منشور بعد."}
         actions={question.locked ? <StatusBadge tone="warning">محتوى مقفل</StatusBadge> : undefined}
       />
       <QuestionForm catalog={catalog} question={question} />

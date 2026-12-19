@@ -93,7 +93,7 @@ export function ExamConfigForm({
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
       {readOnly && (
         <p role="status" className="rounded-xl border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
-          الامتحان منشور، لذلك إعداداته مقفلة. لتغيير الإعدادات، أغلق الامتحان ثم أنشئ نسخة جديدة.
+          الإعدادات مقفلة بعد النشر. لتغييرها، أنشئ نسخة جديدة من الامتحان.
         </p>
       )}
       <FormSection title="معلومات الامتحان">
@@ -126,7 +126,7 @@ export function ExamConfigForm({
           <Field id="academicYear" label="السنة الدراسية" error={errors.academicYear?.message}>
             <input id="academicYear" className={inputClass} disabled={disabled} aria-invalid={Boolean(errors.academicYear)} {...register("academicYear")} />
           </Field>
-          <Field id="durationMinutes" label="المدة بالدقائق" error={errors.durationMinutes?.message} hint="الوقت يحسبه الخادم. المؤقت في المتصفح للعرض فقط.">
+          <Field id="durationMinutes" label="المدة بالدقائق" error={errors.durationMinutes?.message}>
             <input id="durationMinutes" type="number" min={1} className={inputClass} disabled={disabled} aria-invalid={Boolean(errors.durationMinutes)} {...register("durationMinutes", { valueAsNumber: true })} />
           </Field>
           <Field id="description" label="التعليمات" error={errors.description?.message}>
@@ -135,7 +135,7 @@ export function ExamConfigForm({
         </div>
       </FormSection>
 
-      <FormSection title="الترتيب والعرض" description="يتم خلط الأسئلة والخيارات على الخادم عند بدء الامتحان.">
+      <FormSection title="ترتيب الأسئلة" description="الخلط يعطي كل طالب ترتيبًا مختلفًا.">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className={checkboxClass} disabled={disabled} {...register("shuffleQuestions")} />
@@ -148,22 +148,25 @@ export function ExamConfigForm({
         </div>
       </FormSection>
 
-      <FormSection title="ما يراه الطالب بعد التسليم" description="سياسة المراجعة تُطبَّق على الخادم، لا في المتصفح.">
-        <div className="grid gap-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className={checkboxClass} disabled={disabled} {...register("showScoreAfterSubmit")} />
-            إظهار الدرجة
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className={checkboxClass} disabled={disabled} {...register("showCorrectAnswersAfterSubmit")} />
-            إظهار الإجابات الصحيحة
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className={checkboxClass} disabled={disabled} {...register("showExplanationsAfterSubmit")} />
-            إظهار الشروح
-          </label>
-        </div>
-      </FormSection>
+      {/* After publishing, this choice has its own form that stays editable. */}
+      {!readOnly && (
+        <FormSection title="ما يراه الطالب بعد التسليم" description="يمكنك تغييره بعد النشر أيضًا.">
+          <div className="grid gap-3">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className={checkboxClass} disabled={disabled} {...register("showScoreAfterSubmit")} />
+              إظهار الدرجة
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className={checkboxClass} disabled={disabled} {...register("showCorrectAnswersAfterSubmit")} />
+              إظهار الإجابات الصحيحة
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className={checkboxClass} disabled={disabled} {...register("showExplanationsAfterSubmit")} />
+              إظهار الشروح
+            </label>
+          </div>
+        </FormSection>
+      )}
 
       {!readOnly && (
         <div className="flex justify-end">
