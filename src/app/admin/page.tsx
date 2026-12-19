@@ -9,6 +9,7 @@ import { getAdminDb } from "@/lib/firebase/admin";
 import { requireRole } from "@/lib/auth/session";
 import { listSubjects } from "@/features/curriculum/service";
 import { listExams } from "@/features/exams/service";
+import { PendingRegistrations } from "@/features/registration/components/pending-registrations";
 import { COLLECTIONS } from "@/types/firestore";
 
 export const metadata: Metadata = { title: "لوحة المشرف" };
@@ -50,6 +51,8 @@ async function AdminHomeContent() {
         title={`مرحبًا ${user.displayName || user.email}`}
         description="ابدأ ببناء المنهج، ثم أضف الأسئلة، ثم أنشئ الامتحان وانشره للطلاب."
       />
+
+      <PendingRegistrations actor={user} />
 
       <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         {stats.map(({ href, label, value, icon: Icon, note }) => (

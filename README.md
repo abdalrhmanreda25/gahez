@@ -1,4 +1,4 @@
-# mo7ap exam
+# Gahez (جاهز)
 
 منصة امتحانات عربية للثانوية العامة. Next.js (App Router) + Firebase (Auth, Firestore, Cloud Functions).
 
@@ -20,7 +20,7 @@ npm run dev                # http://localhost:3000
 
 `.env.local` is preconfigured for the `demo-mo7ap-exam` project (demo ID, no real credentials). Keep `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true` locally.
 
-Create the first admin and a student (the CLI is the only account-creation path):
+Create the first admin and a student. After that, people can also sign up at `/register`:
 
 ```bash
 npm run admin:cli -- provision --email you@example.com --name "اسم المشرف" --role ADMIN
@@ -35,6 +35,19 @@ Deactivate or reactivate an account:
 npm run admin:cli -- set-active --email student@example.com --active false
 npm run admin:cli -- set-active --email student@example.com --active true
 ```
+
+### Registration and approval
+
+- Anyone can ask for an account at `/register` and picks student or teacher. The account is disabled until it is approved.
+- A student picks a teacher and a school year. That teacher approves or rejects the request on the admin home or the students page.
+- A teacher gets a new, empty space. Any teacher of the `main` space (accounts made by the CLI) can approve new teachers.
+- Rejecting deletes the request, so the same email can register again.
+- The form has no rate limiting, CAPTCHA, or email verification yet.
+
+### Camera monitoring (off)
+
+Monitoring is hidden, not deleted. Set `NEXT_PUBLIC_ENABLE_MONITORING=true` and restart or rebuild to bring it back.
+The switch is `src/lib/features.ts`. While it is off, monitor pages return 404 and students take exams without a camera.
 
 ## Scripts
 

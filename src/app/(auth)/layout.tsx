@@ -1,4 +1,4 @@
-import { GraduationCap } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -6,11 +6,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-primary/5" />
       <div className="relative w-full max-w-md space-y-8">
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
-            <GraduationCap className="size-7" aria-hidden="true" />
-          </div>
+          <Logo className="h-20 text-foreground" />
           <div>
-            <p className="text-xl font-bold tracking-tight text-foreground">mo7ap exam</p>
             <p className="text-sm text-muted-foreground">منصة امتحانات الثانوية العامة</p>
           </div>
         </div>

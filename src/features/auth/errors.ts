@@ -9,7 +9,7 @@ const MESSAGES: Record<string, string> = {
   "auth/wrong-password": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "auth/user-not-found": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "auth/invalid-email": "البريد الإلكتروني غير صالح.",
-  "auth/user-disabled": "الحساب غير مفعل. تواصل مع المشرف.",
+  "auth/user-disabled": "الحساب غير مفعل. إذا سجلت حديثًا فانتظر الموافقة على طلبك، أو تواصل مع المشرف.",
   "auth/too-many-requests": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
   "auth/network-request-failed": "تعذر الاتصال بالخادم. تحقق من الإنترنت.",
 };

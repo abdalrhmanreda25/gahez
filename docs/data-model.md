@@ -8,7 +8,7 @@ Source of truth: `src/types/firestore.ts` (shapes), `firestore.rules` (access),
 
 | Path | Purpose | Written by |
 | --- | --- | --- |
-| `users/{uid}` | Profile: role mirror, `isActive` | Admin SDK only (`provisionUser`, `setUserActive`) |
+| `users/{uid}` | Profile: role mirror, `isActive`, `approval` (`PENDING` / `APPROVED`, self-registered accounts) | Admin SDK only (`provisionUser`, `setUserActive`, `registerAccount`, `approveRegistration`) |
 | `subjects/{id}` | Curriculum subject, configurable tracks and year | Admin client (validated by rules) |
 | `chapters/{id}` | Chapter under a subject | Admin client |
 | `lessons/{id}` | Lesson under chapter and subject | Admin client |

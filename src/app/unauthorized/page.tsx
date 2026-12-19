@@ -34,7 +34,7 @@ async function UnauthorizedContent() {
             هذه الصفحة غير متاحة لحسابك. إذا كنت تعتقد أن هذا خطأ، تواصل مع المشرف.
           </p>
         </div>
-        <Link href={homeHref} className={buttonVariants({ className: "h-11 w-full" })}>
+        <Link href={homeHref} className={buttonVariants({ size: "lg", className: "w-full" })}>
           {user ? "العودة إلى الصفحة الرئيسية" : "تسجيل الدخول"}
         </Link>
       </div>

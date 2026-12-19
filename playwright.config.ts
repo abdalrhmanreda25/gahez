@@ -23,6 +23,8 @@ export default defineConfig({
   webServer: {
     command: `npx next dev -p ${PORT}`,
     url: `http://localhost:${PORT}/login`,
+    // The monitoring specs need the feature on. It is off by default on the site.
+    env: { NEXT_PUBLIC_ENABLE_MONITORING: "true" },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

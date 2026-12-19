@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -25,6 +25,7 @@ export function ConfirmAction({
   onConfirm: () => Promise<void>;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const [pending, setPending] = useState(false);
 
   const handleConfirm = async () => {
@@ -44,11 +45,11 @@ export function ConfirmAction({
       </Button>
       <dialog
         ref={dialogRef}
-        aria-labelledby="confirm-title"
+        aria-labelledby={titleId}
         className="w-[min(92vw,28rem)] rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-slate-900/40"
       >
         <div className="space-y-4 p-6">
-          <h2 id="confirm-title" className="text-lg font-bold">
+          <h2 id={titleId} className="text-lg font-bold">
             {title}
           </h2>
           <div className="text-sm text-muted-foreground">{description}</div>

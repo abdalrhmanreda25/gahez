@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth/session";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { getAttemptView } from "@/features/attempts/service";
 import { ExamPlayer } from "@/features/attempts/components/exam-player";
+import { MONITORING_ENABLED } from "@/lib/features";
 import { CameraGate } from "@/features/monitor/components/camera-gate";
 
 export const metadata: Metadata = { title: "الامتحان" };
@@ -26,8 +27,8 @@ async function AttemptContent({ params }: { params: Promise<{ attemptId: string 
   const view = await getAttemptView(getAdminDb(), user.uid, attemptId);
   if (!view) notFound();
 
-  // Camera is required only while the attempt is active. Results are shown without it.
-  if (view.status !== "IN_PROGRESS") return <ExamPlayer view={view} />;
+  // Camera is required only while monitoring is on and the attempt is active. Results are shown without it.
+  if (!MONITORING_ENABLED || view.status !== "IN_PROGRESS") return <ExamPlayer view={view} />;
   return (
     <CameraGate attemptId={view.attemptId} studentId={user.uid} workspaceId={user.workspaceId}>
       <ExamPlayer view={view} />

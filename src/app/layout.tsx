@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Tajawal } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 const tajawal = Tajawal({
@@ -11,10 +12,10 @@ const tajawal = Tajawal({
 
 export const metadata: Metadata = {
   title: {
-    default: "mo7ap exam",
-    template: "%s | mo7ap exam",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "منصة امتحانات مُحاب للثانوية العامة",
+  description: `منصة امتحانات ${SITE_NAME} للثانوية العامة`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

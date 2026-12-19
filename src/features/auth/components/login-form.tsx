@@ -70,7 +70,7 @@ export function LoginForm({ nextPath }: { nextPath: string | null }) {
           type="email"
           autoComplete="email"
           dir="ltr"
-          className="h-11 text-start"
+          className="text-start"
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "email-error" : undefined}
           {...register("email")}
@@ -107,7 +107,7 @@ export function LoginForm({ nextPath }: { nextPath: string | null }) {
         </p>
       )}
 
-      <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
       </Button>
     </form>

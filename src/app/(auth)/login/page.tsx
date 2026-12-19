@@ -14,15 +14,21 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ ne
     <div className="space-y-6">
       <div className="space-y-1 text-center">
         <h1 className="text-2xl font-bold text-foreground">تسجيل الدخول</h1>
-        <p className="text-sm text-muted-foreground">الحسابات تُنشأ بواسطة المشرف فقط.</p>
+        <p className="text-sm text-muted-foreground">أدخل بريدك وكلمة المرور.</p>
       </div>
       <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
         <LoginFormSection searchParams={searchParams} />
       </Suspense>
-      <div className="text-center text-sm">
+      <div className="space-y-3 text-center text-sm">
         <Link href="/forgot-password" className="font-medium text-primary hover:underline">
           نسيت كلمة المرور؟
         </Link>
+        <p className="text-muted-foreground">
+          ليس لديك حساب؟{" "}
+          <Link href="/register" className="font-medium text-primary hover:underline">
+            أنشئ حسابًا
+          </Link>
+        </p>
       </div>
     </div>
   );

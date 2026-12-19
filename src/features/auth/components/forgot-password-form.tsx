@@ -74,7 +74,7 @@ export function ForgotPasswordForm() {
           </p>
         )}
       </div>
-      <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? "جارٍ الإرسال..." : "إرسال رابط إعادة التعيين"}
       </Button>
     </form>

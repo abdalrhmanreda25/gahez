@@ -49,6 +49,8 @@ export async function listStudents(db: Firestore, workspaceId: string): Promise<
     byStudent.set(d.studentId, row);
   }
   return users.docs
+    // Registration requests are listed on their own until the teacher decides.
+    .filter((doc) => doc.data().approval !== "PENDING")
     .map((doc) => {
       const d = doc.data();
       const counts = byStudent.get(doc.id) ?? { total: 0, completed: 0, inProgress: 0 };
@@ -118,7 +120,8 @@ export async function createStudent(
   return uid;
 }
 
-function accountError(error: unknown): unknown {
+/** Turns Firebase Auth account errors into messages that are safe to show. */
+export function accountError(error: unknown): unknown {
   const code = (error as { code?: string }).code ?? "";
   if (code.includes("email-already-exists")) return new DomainError("هذا البريد مستخدم لحساب آخر.");
   if (code.includes("invalid-password")) return new DomainError("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
@@ -232,7 +235,12 @@ export async function setStudentActive(db: Firestore, actor: Actor, uid: string,
     targetId: uid,
   });
   const batch = db.batch();
-  batch.update(db.collection(COLLECTIONS.users).doc(uid), { isActive: active, updatedAt: FieldValue.serverTimestamp() });
+  batch.update(db.collection(COLLECTIONS.users).doc(uid), {
+    isActive: active,
+    // Activating a student who is still waiting is an approval.
+    ...(active ? { approval: "APPROVED" } : {}),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
   batch.set(audit.ref, audit.data);
   await batch.commit();
 }

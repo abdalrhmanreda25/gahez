@@ -12,6 +12,11 @@ export interface Actor {
 /** The space that holds everything created before spaces existed. */
 export const MAIN_WORKSPACE_ID = "main";
 
+/** New teachers are approved by the teachers of the main space: the people who run the site. */
+export function canApproveTeachers(actor: Actor): boolean {
+  return actor.workspaceId === MAIN_WORKSPACE_ID;
+}
+
 /** Workspace of a stored document. Documents saved before spaces existed belong to the main space. */
 export function workspaceOf(data: { workspaceId?: unknown } | undefined): string {
   return typeof data?.workspaceId === "string" && data.workspaceId ? data.workspaceId : MAIN_WORKSPACE_ID;

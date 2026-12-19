@@ -8,6 +8,7 @@ import { PageHeader, StatusBadge } from "@/components/layout/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { listStudents } from "@/features/students/service";
+import { PendingRegistrations } from "@/features/registration/components/pending-registrations";
 import { AddStudentForm } from "@/features/students/components/add-student-form";
 import { gradeLabel } from "@/lib/grades";
 import { requireAdmin } from "@/lib/auth/session";
@@ -19,6 +20,9 @@ export default function StudentsPage() {
     <>
       <PageHeader title="الطلاب" description="كل الطلاب، وحالة الحساب، والامتحانات التي أدوها." />
       <div className="space-y-6">
+        <Suspense fallback={null}>
+          <PendingSection />
+        </Suspense>
         <AddStudentForm />
         <Suspense fallback={<Skeleton className="h-64 w-full rounded-2xl" />}>
           <StudentsList />
@@ -26,6 +30,11 @@ export default function StudentsPage() {
       </div>
     </>
   );
+}
+
+async function PendingSection() {
+  await connection();
+  return <PendingRegistrations actor={await requireAdmin()} />;
 }
 
 async function StudentsList() {

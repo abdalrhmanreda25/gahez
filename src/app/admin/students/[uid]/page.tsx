@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageHeader, StatusBadge } from "@/components/layout/page-header";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { getStudent, getStudentStats, listStudentAttempts } from "@/features/students/service";
+import { MONITORING_ENABLED } from "@/lib/features";
 import { gradeLabel } from "@/lib/grades";
 import { DeleteStudentButton, StudentEditForm } from "@/features/students/components/student-manage";
 import { ActiveToggle, ReopenAttemptButton } from "@/features/students/components/student-actions";
@@ -143,8 +145,8 @@ async function StudentContent({ params }: { params: Promise<{ uid: string }> }) 
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {a.status === "IN_PROGRESS" && (
-                  <Link href={`/admin/monitor/${a.attemptId}`} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted">
+                {MONITORING_ENABLED && a.status === "IN_PROGRESS" && (
+                  <Link href={`/admin/monitor/${a.attemptId}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                     مشاهدة الكاميرا
                   </Link>
                 )}

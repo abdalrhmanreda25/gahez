@@ -1,11 +1,11 @@
 /**
- * Local admin CLI. The only path that creates accounts or assigns roles.
+ * Local admin CLI. Creates accounts that are active at once, without the approval that /register needs.
  *
  * Usage (from project root):
  *   npx tsx --env-file=.env.local scripts/admin-cli.ts provision --email a@b.c --name "اسم" --role STUDENT
  *   npx tsx --env-file=.env.local scripts/admin-cli.ts set-active --email a@b.c --active false
  *
- * The first ADMIN is provisioned the same way. There is no public signup.
+ * The first ADMIN is provisioned the same way. Teachers of the main space approve later sign-ups.
  * Passwords are never passed on the command line. New accounts receive a
  * password-setup link printed once to this terminal.
  */

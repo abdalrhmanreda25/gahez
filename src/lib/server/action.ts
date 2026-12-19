@@ -29,8 +29,17 @@ async function runSessionAction<T>(
     return { ok: false, message: "ليست لديك صلاحية لتنفيذ هذا الإجراء." };
   }
 
+  return toActionResult(() => task({ uid: user.uid, workspaceId: user.workspaceId }));
+}
+
+/** For the few actions open to visitors, such as registration. The task must not trust anything in its input. */
+export async function runPublicAction<T>(task: () => Promise<T>): Promise<ActionResult<T>> {
+  return toActionResult(task);
+}
+
+async function toActionResult<T>(task: () => Promise<T>): Promise<ActionResult<T>> {
   try {
-    return { ok: true, data: await task({ uid: user.uid, workspaceId: user.workspaceId }) };
+    return { ok: true, data: await task() };
   } catch (error) {
     if (error instanceof ZodError) {
       const fieldErrors: Record<string, string> = {};
@@ -44,7 +53,7 @@ async function runSessionAction<T>(
       return { ok: false, message: error.message, issues: error.issues };
     }
     console.error(
-      JSON.stringify({ level: "error", scope: "admin-action", errorName: error instanceof Error ? error.name : "unknown" }),
+      JSON.stringify({ level: "error", scope: "server-action", errorName: error instanceof Error ? error.name : "unknown" }),
     );
     return { ok: false, message: "حدث خطأ غير متوقع. حاول مرة أخرى." };
   }

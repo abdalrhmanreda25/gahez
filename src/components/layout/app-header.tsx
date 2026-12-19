@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { ROLE_LABELS_AR } from "@/lib/auth/role-labels";
 import type { SessionUser } from "@/lib/auth/session";
@@ -20,10 +20,7 @@ export function AppHeader({ user, homeHref }: { user: SessionUser; homeHref: str
     <header className="sticky top-0 z-30 border-b border-border/80 bg-card/85 backdrop-blur-md supports-[backdrop-filter]:bg-card/70">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href={homeHref} className="flex items-center gap-2.5 rounded-lg font-bold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <GraduationCap className="size-5" aria-hidden="true" />
-          </span>
-          <span className="tracking-tight">mo7ap exam</span>
+          <Logo className="h-10" />
         </Link>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2.5">
