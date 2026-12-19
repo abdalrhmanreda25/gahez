@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { BookOpen, CheckCircle2, GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Field } from "@/components/forms/field";
 import { inputClass } from "@/components/forms/styles";
 import { GRADES } from "@/lib/grades";
@@ -140,10 +141,10 @@ export function RegisterForm({ teachers }: { teachers: TeacherChoice[] }) {
         <input id="register-email" type="email" autoComplete="email" dir="ltr" className={inputClass} {...aria("register-email", errors.email)} {...register("email")} />
       </Field>
       <Field id="register-password" label="كلمة المرور" hint="8 أحرف على الأقل." error={errors.password?.message}>
-        <input id="register-password" type="password" autoComplete="new-password" dir="ltr" className={inputClass} {...aria("register-password", errors.password)} {...register("password")} />
+        <PasswordInput id="register-password" autoComplete="new-password" className={inputClass} {...aria("register-password", errors.password)} {...register("password")} />
       </Field>
       <Field id="register-confirm" label="تأكيد كلمة المرور" error={errors.confirmPassword?.message}>
-        <input id="register-confirm" type="password" autoComplete="new-password" dir="ltr" className={inputClass} {...aria("register-confirm", errors.confirmPassword)} {...register("confirmPassword")} />
+        <PasswordInput id="register-confirm" autoComplete="new-password" className={inputClass} {...aria("register-confirm", errors.confirmPassword)} {...register("confirmPassword")} />
       </Field>
 
       {serverError && (

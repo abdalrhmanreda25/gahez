@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { getClientAuth } from "@/lib/firebase/client";
 import { homePathFor, isRole } from "@/lib/auth/roles";
 import { authErrorMessage } from "../errors";
@@ -84,12 +85,9 @@ export function LoginForm({ nextPath }: { nextPath: string | null }) {
 
       <div className="space-y-2">
         <Label htmlFor="password">كلمة المرور</Label>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
-          dir="ltr"
-          className="text-start"
           aria-invalid={Boolean(errors.password)}
           aria-describedby={errors.password ? "password-error" : undefined}
           {...register("password")}

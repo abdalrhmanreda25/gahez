@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { Field, FormSection } from "@/components/forms/field";
 import { inputClass } from "@/components/forms/styles";
@@ -33,10 +34,8 @@ export function StudentEditForm({ uid, displayName, email, grade }: { uid: strin
           <GradeSelect id="student-grade" value={year} onChange={setYear} />
         </Field>
         <Field id="student-password" label="كلمة مرور جديدة (اختياري)" hint="اتركها فارغة لعدم التغيير. 6 أحرف على الأقل.">
-          <input
+          <PasswordInput
             id="student-password"
-            dir="ltr"
-            type="password"
             autoComplete="new-password"
             className={inputClass}
             value={password}

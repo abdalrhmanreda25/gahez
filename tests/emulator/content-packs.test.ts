@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 process.env.FIREBASE_PROJECT_ID ??= "demo-mo7ap-exam";
@@ -33,9 +35,27 @@ describe("ready exam packs (Firestore emulator)", () => {
         expect(lessonKeys.has(q.lesson), `${id}: ${q.q}`).toBe(true);
         expect(q.correct, `${id}: ${q.q}`).toBeGreaterThanOrEqual(1);
         expect(q.correct, `${id}: ${q.q}`).toBeLessThanOrEqual(q.options.length);
+        expect(new Set(q.options).size, `${id}: repeated option in: ${q.q}`).toBe(q.options.length);
+        for (const src of q.media ?? []) {
+          expect(src.startsWith("/figures/"), `${id}: ${src}`).toBe(true);
+          expect(existsSync(path.join(process.cwd(), "public", src)), `${id}: missing image ${src}`).toBe(true);
+        }
+        // A question that points at a figure must come with one.
+        if (id === "physics-ch1" && /الشكل/.test(q.q)) expect(q.media?.length, `${id}: no image for: ${q.q}`).toBe(1);
       }
       expect(new Set(pack.questions.map((q) => q.q)).size, id).toBe(pack.questions.length);
     }
+  });
+
+  it("publishes the physics exam for third secondary, creating its subject, with every image attached", async () => {
+    const { pack } = CONTENT_PACKS.find((p) => p.id === "physics-ch1")!;
+    const result = await importContentPack(db, { uid: "test-admin", workspaceId: "physics-pack-space" }, pack);
+    expect(result.status).toBe("published");
+    const exam = await db.collection("exams").doc(result.examId).get();
+    expect(exam.data()).toMatchObject({ status: "PUBLISHED", grade: "sec3", questionCount: pack.questions.length });
+    const stored = await exam.ref.collection("questions").get();
+    const images = stored.docs.flatMap((d) => d.data().questionSnapshot.mediaReferences as string[]);
+    expect(images.sort()).toEqual(pack.questions.flatMap((q) => q.media ?? []).sort());
   });
 
   it("publishes the exam with a code once, then reports it exists", async () => {

@@ -34,5 +34,5 @@ test("admin sees the ready exams with an add button for each", async ({ page }) 
   await page.goto("/admin/exams");
   await expect(page.getByRole("heading", { name: "امتحانات جاهزة" })).toBeVisible();
   await expect(page.getByText("امتحان الأحياء - الباب الثاني: التنسيق الهرموني (صعب جدًا)")).toBeVisible();
-  await expect(page.getByRole("button", { name: "إضافة ونشر" })).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "إضافة ونشر" })).toHaveCount(4);
 });

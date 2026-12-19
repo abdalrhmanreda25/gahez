@@ -15,6 +15,19 @@ test.describe("Phase 1: authentication and route protection", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   });
 
+  test("eye button shows and hides the password without submitting", async ({ page }) => {
+    await page.goto("/login");
+    const field = page.locator("#password");
+    await field.fill("secret-123");
+    await expect(field).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "إظهار كلمة السر" }).click();
+    await expect(field).toHaveAttribute("type", "text");
+    await expect(field).toHaveValue("secret-123");
+    await page.getByRole("button", { name: "إخفاء كلمة السر" }).click();
+    await expect(field).toHaveAttribute("type", "password");
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
   test("protected route redirects anonymous visitor to login with next", async ({ page }) => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login\?next=%2Fdashboard|\/login\?next=\/dashboard/);

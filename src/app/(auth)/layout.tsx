@@ -1,4 +1,5 @@
 import { Logo } from "@/components/brand/logo";
+import { SITE_AUTHOR } from "@/lib/site";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,6 +10,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Logo className="h-20 text-foreground" />
           <div>
             <p className="text-sm text-muted-foreground">منصة امتحانات الثانوية العامة</p>
+            <p dir="ltr" lang="en" className="mt-1 text-xs text-muted-foreground">
+              Created by {SITE_AUTHOR}
+            </p>
           </div>
         </div>
         <div className="rounded-3xl border border-border bg-card p-6 shadow-lg shadow-primary/5 sm:p-8">{children}</div>

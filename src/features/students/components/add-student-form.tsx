@@ -4,6 +4,7 @@ import { UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Field } from "@/components/forms/field";
 import { inputClass } from "@/components/forms/styles";
 import { reportResult } from "@/lib/client/result";
@@ -52,12 +53,10 @@ export function AddStudentForm() {
             <input id="new-student-email" required dir="ltr" type="email" autoComplete="off" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Field id="new-student-password" label="كلمة المرور" hint="6 أحرف على الأقل.">
-            <input
+            <PasswordInput
               id="new-student-password"
               required
               minLength={6}
-              dir="ltr"
-              type="password"
               autoComplete="new-password"
               className={inputClass}
               value={password}
