@@ -82,7 +82,7 @@ export function ImportDialog({ kind, examId }: { kind: ImportKind; examId?: stri
         ref={dialogRef}
         aria-labelledby={`import-title-${kind}`}
         onClose={reset}
-        className="w-[min(94vw,40rem)] rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40"
+        className="m-auto w-[min(94vw,40rem)] rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40"
       >
         <div className="space-y-5 p-6">
           <div className="space-y-1">

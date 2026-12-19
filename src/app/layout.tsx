@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Tajawal } from "next/font/google";
+import { Baloo_Bhaijaan_2 } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
-const tajawal = Tajawal({
-  variable: "--font-tajawal",
+// Round stroke ends and an even line, like the hand-drawn logo, so the site and the logo read as one voice.
+const appFont = Baloo_Bhaijaan_2({
+  variable: "--font-app",
   subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${tajawal.variable} h-full antialiased`}>
+    <html lang="ar" dir="rtl" className={`${appFont.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
         <Toaster position="top-center" dir="rtl" />

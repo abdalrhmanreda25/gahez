@@ -13,15 +13,14 @@ import { inputClass } from "@/components/forms/styles";
 import { GRADES } from "@/lib/grades";
 import { registerAction } from "../actions";
 import { registerSchema, type RegisterFormValues, type RegisterInput } from "../schemas";
-import type { TeacherChoice } from "../service";
 
 const TYPES = [
   { value: "STUDENT", label: "طالب", icon: GraduationCap },
   { value: "TEACHER", label: "مدرس", icon: BookOpen },
 ] as const;
 
-export function RegisterForm({ teachers }: { teachers: TeacherChoice[] }) {
-  const [sentAs, setSentAs] = useState<RegisterInput["accountType"] | null>(null);
+export function RegisterForm() {
+  const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
@@ -32,14 +31,14 @@ export function RegisterForm({ teachers }: { teachers: TeacherChoice[] }) {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues, unknown, RegisterInput>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { accountType: "STUDENT", displayName: "", email: "", password: "", confirmPassword: "", grade: "", teacherUid: "" },
+    defaultValues: { accountType: "STUDENT", displayName: "", email: "", password: "", confirmPassword: "", grade: "" },
   });
   const isStudent = useWatch({ control, name: "accountType" }) === "STUDENT";
 
   // Next keeps a page's state after the visitor leaves it. Start fresh, with no typed password, when they come back.
   useLayoutEffect(
     () => () => {
-      setSentAs(null);
+      setSent(false);
       setServerError(null);
       reset();
     },
@@ -51,7 +50,7 @@ export function RegisterForm({ teachers }: { teachers: TeacherChoice[] }) {
     try {
       const result = await registerAction(values);
       if (result.ok) {
-        setSentAs(values.accountType);
+        setSent(true);
         return;
       }
       for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
@@ -63,7 +62,7 @@ export function RegisterForm({ teachers }: { teachers: TeacherChoice[] }) {
     }
   };
 
-  if (sentAs) {
+  if (sent) {
     return (
       <div role="status" className="space-y-5 text-center">
         <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-success/10 text-success">
@@ -72,9 +71,7 @@ export function RegisterForm({ teachers }: { teachers: TeacherChoice[] }) {
         <div className="space-y-1.5">
           <h2 className="text-lg font-bold">تم إرسال طلبك</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            {sentAs === "STUDENT"
-              ? "عندما يوافق المدرس على طلبك، سجّل الدخول بالبريد وكلمة المرور اللذين اخترتهما."
-              : "عندما توافق إدارة الموقع على طلبك، سجّل الدخول بالبريد وكلمة المرور اللذين اخترتهما."}
+            بعد الموافقة على طلبك، سجّل الدخول بالبريد وكلمة المرور اللذين اخترتهما.
           </p>
         </div>
         <Link href="/login" className={buttonVariants({ size: "lg", className: "w-full" })}>
@@ -113,28 +110,16 @@ export function RegisterForm({ teachers }: { teachers: TeacherChoice[] }) {
       </Field>
 
       {isStudent && (
-        <>
-          <Field id="register-teacher" label="المدرس" error={errors.teacherUid?.message} hint={teachers.length === 0 ? "لا يوجد مدرسون متاحون الآن." : undefined}>
-            <select id="register-teacher" className={inputClass} {...aria("register-teacher", errors.teacherUid)} {...register("teacherUid")}>
-              <option value="">اختر المدرس</option>
-              {teachers.map((t) => (
-                <option key={t.uid} value={t.uid}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field id="register-grade" label="الصف" error={errors.grade?.message}>
-            <select id="register-grade" className={inputClass} {...aria("register-grade", errors.grade)} {...register("grade")}>
-              <option value="">اختر الصف</option>
-              {GRADES.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.labelAr}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </>
+        <Field id="register-grade" label="الصف" error={errors.grade?.message}>
+          <select id="register-grade" className={inputClass} {...aria("register-grade", errors.grade)} {...register("grade")}>
+            <option value="">اختر الصف</option>
+            {GRADES.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.labelAr}
+              </option>
+            ))}
+          </select>
+        </Field>
       )}
 
       <Field id="register-email" label="البريد الإلكتروني" error={errors.email?.message}>

@@ -40,29 +40,29 @@ describe("self-registration waits for approval (Auth + Firestore emulators)", ()
   const pendingIds = async (actor: { uid: string; workspaceId: string }) =>
     (await registration.listPendingRegistrations(db, actor)).map((r) => r.uid);
 
-  it("a student joins the chosen teacher's space, and only that teacher lets them in", async () => {
-    const input = form("student", { accountType: "STUDENT", teacherUid: other.uid, grade: "sec2" });
+  it("a student joins the main space without choosing a teacher, and only that space lets them in", async () => {
+    const input = form("student", { accountType: "STUDENT", grade: "sec2" });
     const uid = await registration.registerAccount(db, input);
 
     expect((await db.collection("users").doc(uid).get()).data()).toMatchObject({
-      role: "STUDENT", isActive: false, approval: "PENDING", workspaceId: other.workspaceId, grade: "sec2",
+      role: "STUDENT", isActive: false, approval: "PENDING", workspaceId: owner.workspaceId, grade: "sec2",
     });
     expect(await canSignIn(input.email)).toBe(false);
-    expect(await pendingIds(other)).toContain(uid);
-    expect(await pendingIds(owner)).not.toContain(uid);
-    expect((await students.listStudents(db, other.workspaceId)).map((s) => s.uid)).not.toContain(uid);
+    expect(await pendingIds(owner)).toContain(uid);
+    expect(await pendingIds(other)).not.toContain(uid);
+    expect((await students.listStudents(db, owner.workspaceId)).map((s) => s.uid)).not.toContain(uid);
 
-    await expect(registration.approveRegistration(db, owner, uid)).rejects.toThrow(/غير موجود/);
-    await expect(registration.rejectRegistration(db, owner, uid)).rejects.toThrow(/غير موجود/);
+    await expect(registration.approveRegistration(db, other, uid)).rejects.toThrow(/غير موجود/);
+    await expect(registration.rejectRegistration(db, other, uid)).rejects.toThrow(/غير موجود/);
     expect(await canSignIn(input.email)).toBe(false);
 
-    await registration.approveRegistration(db, other, uid);
+    await registration.approveRegistration(db, owner, uid);
     expect(await canSignIn(input.email)).toBe(true);
     expect((await getAdminAuth().getUser(uid)).customClaims).toEqual({ role: "STUDENT" });
-    expect((await students.listStudents(db, other.workspaceId)).map((s) => s.uid)).toContain(uid);
-    expect(await pendingIds(other)).not.toContain(uid);
+    expect((await students.listStudents(db, owner.workspaceId)).map((s) => s.uid)).toContain(uid);
+    expect(await pendingIds(owner)).not.toContain(uid);
     // An approved account can no longer be removed through the request path.
-    await expect(registration.rejectRegistration(db, other, uid)).rejects.toThrow(/غير موجود/);
+    await expect(registration.rejectRegistration(db, owner, uid)).rejects.toThrow(/غير موجود/);
   });
 
   it("a teacher gets their own space, approved by the main space only", async () => {
@@ -74,7 +74,6 @@ describe("self-registration waits for approval (Auth + Firestore emulators)", ()
     expect([owner.workspaceId, other.workspaceId]).not.toContain(profile.workspaceId);
     expect((await getAdminAuth().getUser(uid)).customClaims ?? {}).toEqual({});
     expect(await canSignIn(input.email)).toBe(false);
-    expect((await registration.listTeacherChoices(db)).map((t) => t.uid)).not.toContain(uid);
 
     expect(await pendingIds(other)).not.toContain(uid);
     await expect(registration.approveRegistration(db, other, uid)).rejects.toThrow(/غير موجود/);
@@ -83,35 +82,31 @@ describe("self-registration waits for approval (Auth + Firestore emulators)", ()
     expect(await canSignIn(input.email)).toBe(true);
     expect((await getAdminAuth().getUser(uid)).customClaims).toEqual({ role: "ADMIN" });
     expect((await db.collection("workspaces").doc(profile.workspaceId).get()).data()).toMatchObject({ ownerUids: [uid], status: "active" });
-    expect((await registration.listTeacherChoices(db)).map((t) => t.uid)).toContain(uid);
   });
 
   it("ignores a role, space, or active flag sent by the client", async () => {
     const uid = await registration.registerAccount(
       db,
-      form("inject", { accountType: "STUDENT", teacherUid: other.uid, grade: "sec3", role: "ADMIN", workspaceId: "main", isActive: true, approval: "APPROVED" }),
+      form("inject", { accountType: "STUDENT", grade: "sec3", role: "ADMIN", workspaceId: other.workspaceId, teacherUid: other.uid, isActive: true, approval: "APPROVED" }),
     );
     expect((await db.collection("users").doc(uid).get()).data()).toMatchObject({
-      role: "STUDENT", isActive: false, approval: "PENDING", workspaceId: other.workspaceId,
+      role: "STUDENT", isActive: false, approval: "PENDING", workspaceId: "main",
     });
   });
 
-  it("refuses an unknown teacher, a student posing as one, and an inactive teacher, without creating an account", async () => {
-    const student = await provisionUser({ email: `fake-${tag}@example.test`, displayName: "x", role: "STUDENT", actorUid: "test" });
-    const pendingTeacher = await registration.registerAccount(db, form("waiting", { accountType: "TEACHER" }));
-    for (const teacherUid of ["nobody", student.uid, pendingTeacher]) {
-      const input = form(`lost-${teacherUid}`.toLowerCase(), { accountType: "STUDENT", teacherUid, grade: "sec3" });
-      await expect(registration.registerAccount(db, input)).rejects.toThrow(/المدرس غير موجود/);
-      await expect(getAdminAuth().getUserByEmail(input.email)).rejects.toThrow();
+  it("accepts any ordinary email provider, whatever its letter case", async () => {
+    for (const address of [`Ali.${tag}@Gmail.com`, `ali+${tag}@yahoo.com`, `ali_${tag}@outlook.co.uk`]) {
+      const uid = await registration.registerAccount(db, form("mail", { accountType: "STUDENT", grade: "sec3", email: address }));
+      expect((await getAdminAuth().getUser(uid)).email).toBe(address.toLowerCase());
     }
   });
 
   it("rejecting frees the email; registering twice does not overwrite the first request", async () => {
-    const input = form("again", { accountType: "STUDENT", teacherUid: other.uid, grade: "sec1" });
+    const input = form("again", { accountType: "STUDENT", grade: "sec1" });
     const first = await registration.registerAccount(db, input);
     await expect(registration.registerAccount(db, input)).rejects.toThrow(/مستخدم/);
 
-    await registration.rejectRegistration(db, other, first);
+    await registration.rejectRegistration(db, owner, first);
     expect((await db.collection("users").doc(first).get()).exists).toBe(false);
     const second = await registration.registerAccount(db, input);
     expect(second).not.toBe(first);
@@ -119,13 +114,13 @@ describe("self-registration waits for approval (Auth + Firestore emulators)", ()
 });
 
 describe("registration form rules", () => {
-  const base = { accountType: "STUDENT", displayName: "أحمد علي", email: "a@b.co", password: PASSWORD, confirmPassword: PASSWORD, teacherUid: "t1", grade: "sec3" };
+  const base = { accountType: "STUDENT", displayName: "أحمد علي", email: "a@b.co", password: PASSWORD, confirmPassword: PASSWORD, grade: "sec3" };
   const failsOn = (extra: object) => registerSchema.safeParse({ ...base, ...extra }).error?.issues.map((i) => i.path[0]) ?? [];
 
-  it("needs a teacher and a year for students only", () => {
+  it("needs a year for students only", () => {
     expect(failsOn({})).toEqual([]);
-    expect(failsOn({ teacherUid: "", grade: "" })).toEqual(["grade", "teacherUid"]);
-    expect(failsOn({ accountType: "TEACHER", teacherUid: "", grade: "" })).toEqual([]);
+    expect(failsOn({ grade: "" })).toEqual(["grade"]);
+    expect(failsOn({ accountType: "TEACHER", grade: "" })).toEqual([]);
   });
 
   it("refuses a short password, a mismatch, and an unknown account type", () => {

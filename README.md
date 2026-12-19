@@ -39,7 +39,8 @@ npm run admin:cli -- set-active --email student@example.com --active true
 ### Registration and approval
 
 - Anyone can ask for an account at `/register` and picks student or teacher. The account is disabled until it is approved.
-- A student picks a teacher and a school year. That teacher approves or rejects the request on the admin home or the students page.
+- A student picks a school year only. The request goes to the `main` space: any of its teachers approves or rejects it on the admin home or the students page. Teachers of other spaces add their students themselves.
+- Any valid email address works. No confirmation message is sent.
 - A teacher gets a new, empty space. Any teacher of the `main` space (accounts made by the CLI) can approve new teachers.
 - Rejecting deletes the request, so the same email can register again.
 - The form has no rate limiting, CAPTCHA, or email verification yet.

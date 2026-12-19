@@ -7,21 +7,16 @@ import { DomainError } from "@/lib/server/errors";
 import { accountError } from "@/features/students/service";
 import { gradeOf, type GradeId } from "@/lib/grades";
 import { COLLECTIONS } from "@/types/firestore";
-import { canApproveTeachers, workspaceOf, type Actor } from "@/lib/workspace";
+import { canApproveTeachers, MAIN_WORKSPACE_ID, workspaceOf, type Actor } from "@/lib/workspace";
 import type { RegisterInput } from "./schemas";
 
 /**
  * Self-registration. Anyone can ask for an account; nobody gets in before approval.
- *  - A student picks a teacher and waits for that teacher.
+ *  - A student joins the main space and waits for one of its teachers.
  *  - A teacher gets a new, empty space and waits for a teacher of the main space.
  * A pending account is disabled in Auth and inactive in its profile, so it cannot sign in.
  * A pending teacher also has no role claim until approval.
  */
-export interface TeacherChoice {
-  uid: string;
-  name: string;
-}
-
 export interface PendingRegistration {
   uid: string;
   accountType: "STUDENT" | "TEACHER";
@@ -30,19 +25,10 @@ export interface PendingRegistration {
   grade: GradeId | null;
 }
 
-/** Active teachers, for the public registration form. Names only: no email addresses. */
-export async function listTeacherChoices(db: Firestore): Promise<TeacherChoice[]> {
-  const snap = await db.collection(COLLECTIONS.users).where("role", "==", "ADMIN").get();
-  return snap.docs
-    .filter((doc) => doc.data().isActive === true)
-    .map((doc) => ({ uid: doc.id, name: (doc.data().displayName as string) || "مدرس" }))
-    .sort((a, b) => a.name.localeCompare(b.name, "ar"));
-}
-
 export async function registerAccount(db: Firestore, input: RegisterInput): Promise<string> {
   const isStudent = input.accountType === "STUDENT";
-  // The space comes from the chosen teacher's stored profile, never from the request.
-  const workspaceId = isStudent ? await teacherWorkspace(db, input.teacherUid) : db.collection("workspaces").doc().id;
+  // The space is decided here, never by the request.
+  const workspaceId = isStudent ? MAIN_WORKSPACE_ID : db.collection("workspaces").doc().id;
 
   const auth = getAdminAuth();
   const email = input.email.toLowerCase();
@@ -84,13 +70,7 @@ export async function registerAccount(db: Firestore, input: RegisterInput): Prom
   return uid;
 }
 
-async function teacherWorkspace(db: Firestore, teacherUid: string): Promise<string> {
-  const teacher = (await db.collection(COLLECTIONS.users).doc(teacherUid).get()).data();
-  if (teacher?.role !== "ADMIN" || teacher.isActive !== true) throw new DomainError("المدرس غير موجود. اختر المدرس من القائمة.");
-  return workspaceOf(teacher);
-}
-
-/** Requests this teacher may decide: their own students and, in the main space, new teachers. Oldest first. */
+/** Requests this teacher may decide: students of their space and, in the main space, new teachers. Oldest first. */
 export async function listPendingRegistrations(db: Firestore, actor: Actor): Promise<PendingRegistration[]> {
   const snap = await db.collection(COLLECTIONS.users).where("approval", "==", "PENDING").get();
   return snap.docs

@@ -44,7 +44,7 @@ export function QuestionPreview({
           return (
             <li
               key={option.id}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm ${
+              className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
                 isCorrect
                   ? "border-success/40 bg-success/5"
                   : knownWrong
@@ -54,7 +54,17 @@ export function QuestionPreview({
                       : "border-border"
               }`}
             >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold">
+              <span
+                className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${
+                  isCorrect
+                    ? "border-success bg-success text-white"
+                    : knownWrong
+                      ? "border-destructive bg-destructive text-white"
+                      : isMine
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-input"
+                }`}
+              >
                 {ARABIC_LETTERS[index] ?? index + 1}
               </span>
               <MixedText className="flex-1" text={option.textAr.trim() || option.text || "الخيار"} />

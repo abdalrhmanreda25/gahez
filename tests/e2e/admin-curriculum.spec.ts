@@ -23,6 +23,17 @@ async function signInAsAdmin(page: Page) {
 }
 
 test.describe("Phase 3: admin builds curriculum, bank, and publishes an exam", () => {
+  // The dev server's floating badge can cover a button at the bottom of the form. It does not exist in production.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style");
+        style.textContent = "nextjs-portal { display: none !important; }";
+        document.head.append(style);
+      });
+    });
+  });
+
   test.skip(({ isMobile }) => isMobile, "full workflow runs once on desktop");
 
   test("subject, chapter, lesson, question, exam, publish", async ({ page }) => {

@@ -15,8 +15,10 @@ test.describe("Student exam flow with timer", () => {
 
   test("dashboard, start, answer, reload, submit, result, and no second start", async ({ page }) => {
     await signIn(page, ACCOUNTS.student.email);
-    await expect(page.getByText("مادة اختبار").first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /اختبار سريع E2E/ })).toBeVisible();
+    // Home shows subjects. A subject opens its own exams.
+    await page.getByRole("link", { name: /مادة اختبار/ }).click();
+    await expect(page).toHaveURL(/\/subjects\/e2e-subject$/);
+    await expect(page.getByRole("heading", { level: 1, name: "مادة اختبار" })).toBeVisible();
 
     await page.getByRole("link", { name: /اختبار سريع E2E/ }).click();
     // A wrong code keeps the student on the instructions page.
@@ -63,13 +65,20 @@ test.describe("Student exam flow with timer", () => {
     // Exam page now offers the result, not a second start.
     await page.goto(page.url().replace(/\/attempts\/.*/, "/exams/e2e-exam"));
     await expect(page.getByRole("button", { name: "ابدأ الامتحان" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "عرض النتيجة" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "راجع إجاباتك" })).toBeVisible();
+
+    // The finished exam shows its score on the home page and leads to the answers.
+    await page.goto("/dashboard");
+    const row = page.getByRole("link", { name: /اختبار سريع E2E/ });
+    await expect(row).toContainText("5 / 5");
+    await row.click();
+    await expect(page.getByText("تم تسليم الامتحان")).toBeVisible();
   });
 
   test("anonymous visitor cannot open an attempt", async ({ page }) => {
     await signIn(page, ACCOUNTS.student.email);
     await page.goto("/exams/e2e-exam");
-    const attemptHref = await page.getByRole("link", { name: /متابعة الامتحان|عرض النتيجة/ }).getAttribute("href");
+    const attemptHref = await page.getByRole("link", { name: /أكمل الامتحان|راجع إجاباتك/ }).getAttribute("href");
     await page.context().clearCookies();
     await page.goto(attemptHref ?? "/attempts/none");
     await expect(page).toHaveURL(/\/login/);

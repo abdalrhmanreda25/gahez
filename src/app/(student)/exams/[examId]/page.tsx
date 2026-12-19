@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CircleCheck, Save, Timer } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { PageHeader, StatusBadge } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireRole } from "@/lib/auth/session";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { getAttemptIdState, getExamForStudent } from "@/features/attempts/service";
 import { StartExamButton } from "@/features/attempts/components/start-exam-button";
+import { BackLink } from "@/features/attempts/components/back-link";
+import { getSubject } from "@/features/curriculum/service";
+import { arabicCount } from "@/lib/arabic-count";
 import { getStudentGrade } from "@/features/students/service";
 
 export const metadata: Metadata = { title: "تفاصيل الامتحان" };
+
+const RULES = [
+  { icon: Timer, text: "الوقت يبدأ عندما تضغط «ابدأ الامتحان»، ولا يتوقف لو أغلقت الصفحة. عند انتهائه يُسلَّم الامتحان وحده." },
+  { icon: Save, text: "كل إجابة تُحفظ فور اختيارها. لو انقطع الاتصال أو أغلقت الصفحة، ارجع وأكمل." },
+  { icon: CircleCheck, text: "لك محاولة واحدة. بعد التسليم ترى إجاباتك الصحيحة والخاطئة." },
+];
 
 export default function ExamInstructionsPage({ params }: { params: Promise<{ examId: string }> }) {
   return (
@@ -31,53 +40,63 @@ async function ExamInstructionsContent({ params }: { params: Promise<{ examId: s
   if (!exam) notFound();
   const attempt = await getAttemptIdState(db, user.uid, examId);
 
-  const minutes = Math.round(exam.durationSeconds / 60);
+  const subject = await getSubject(db, user.workspaceId, exam.subjectId);
+  const facts = [arabicCount(exam.questionCount, "question"), arabicCount(Math.round(exam.durationSeconds / 60), "minute"), arabicCount(exam.maxScore, "point")];
+
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <PageHeader title={exam.titleAr} description={exam.description || undefined} />
-
-      <section className="grid grid-cols-3 gap-3">
-        {[
-          { label: "المدة", value: `${minutes} دقيقة` },
-          { label: "الأسئلة", value: String(exam.questionCount) },
-          { label: "الدرجة", value: String(exam.maxScore) },
-        ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-border bg-card p-4 text-center">
-            <p className="text-xs text-muted-foreground">{item.label}</p>
-            <p className="mt-1 font-bold tabular-nums">{item.value}</p>
-          </div>
-        ))}
-      </section>
-
-      <section className="space-y-3 rounded-2xl border border-border bg-card p-5 text-sm leading-relaxed">
-        <h2 className="font-bold">قبل أن تبدأ</h2>
-        <ul className="list-inside list-disc space-y-1 text-muted-foreground">
-          <li>يبدأ المؤقت عند الضغط على «ابدأ الامتحان» ولا يتوقف عند إغلاق الصفحة.</li>
-          <li>يُحفظ كل اختيار تلقائيًا. الوقت يحسبه الخادم، وليس المتصفح.</li>
-          <li>لا يمكن بدء الامتحان مرة ثانية. يمكنك متابعته إذا أغلقت الصفحة.</li>
-          <li>عند انتهاء الوقت يُسلَّم الامتحان تلقائيًا بالإجابات المحفوظة.</li>
-        </ul>
-      </section>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {!attempt && <StartExamButton examId={exam.id} />}
-        {attempt?.status === "IN_PROGRESS" && (
-          <Link href={`/attempts/${attempt.attemptId}`} className={buttonVariants({ size: "lg", className: "h-12 w-full sm:w-auto" })}>
-            متابعة الامتحان
-          </Link>
-        )}
-        {attempt && attempt.status !== "IN_PROGRESS" && (
-          <>
-            <StatusBadge tone="success">تم التسليم</StatusBadge>
-            <Link href={`/attempts/${attempt.attemptId}`} className={buttonVariants({ variant: "outline", className: "h-12 w-full sm:w-auto" })}>
-              عرض النتيجة
-            </Link>
-          </>
-        )}
-        <Link href="/dashboard" className="text-center text-sm text-muted-foreground hover:text-foreground sm:text-start">
-          العودة إلى الرئيسية
-        </Link>
+      <div className="space-y-4">
+        {subject ? <BackLink href={`/subjects/${subject.id}`}>امتحانات {subject.nameAr}</BackLink> : <BackLink href="/dashboard">الرئيسية</BackLink>}
+        <header className="space-y-3">
+          <h1 className="text-2xl leading-relaxed font-bold sm:text-3xl sm:leading-relaxed">{exam.titleAr}</h1>
+          {exam.description && <p className="leading-relaxed text-muted-foreground">{exam.description}</p>}
+          <ul className="flex flex-wrap gap-2" aria-label="تفاصيل الامتحان">
+            {facts.map((fact) => (
+              <li key={fact} className="rounded-full border border-input bg-card px-4 py-1.5 text-sm font-medium">
+                {fact}
+              </li>
+            ))}
+          </ul>
+        </header>
       </div>
+
+      {!attempt && (
+        <>
+          <section className="space-y-4">
+            <h2 className="text-lg font-bold">قبل أن تبدأ</h2>
+            <ul className="space-y-3">
+              {RULES.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-start gap-3 leading-relaxed">
+                  <Icon className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <StartExamButton examId={exam.id} />
+        </>
+      )}
+
+      {attempt?.status === "IN_PROGRESS" && (
+        <section className="space-y-4 rounded-3xl border border-warning bg-card p-6">
+          <p className="leading-relaxed">بدأت هذا الامتحان ولم تسلّمه. الوقت يمر، وإجاباتك محفوظة.</p>
+          <Link href={`/attempts/${attempt.attemptId}`} className={buttonVariants({ size: "lg", className: "w-full sm:w-auto" })}>
+            أكمل الامتحان
+          </Link>
+        </section>
+      )}
+
+      {attempt && attempt.status !== "IN_PROGRESS" && (
+        <section className="space-y-4 rounded-3xl border border-border bg-card p-6">
+          <p className="flex items-center gap-2 font-medium">
+            <CircleCheck className="size-5 text-success" aria-hidden="true" />
+            سلّمت هذا الامتحان.
+          </p>
+          <Link href={`/attempts/${attempt.attemptId}`} className={buttonVariants({ size: "lg", className: "w-full sm:w-auto" })}>
+            راجع إجاباتك
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

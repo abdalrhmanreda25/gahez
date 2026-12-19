@@ -24,11 +24,11 @@ test.describe("Self-registration", () => {
     await student.waitForLoadState("networkidle");
 
     await student.getByRole("button", { name: "إرسال الطلب" }).click();
-    await expect(student.getByText("اختر المدرس.", { exact: true })).toBeVisible();
+    await expect(student.getByText("اختر الصف.", { exact: true })).toBeVisible();
 
     // By id: Next keeps the login page hidden in the document, and its fields share these labels.
     await student.getByLabel("الاسم بالكامل").fill(name);
-    await student.getByRole("combobox", { name: "المدرس" }).selectOption({ label: ACCOUNTS.admin.name });
+    await expect(student.getByRole("combobox", { name: "المدرس" })).toHaveCount(0);
     await student.getByRole("combobox", { name: "الصف" }).selectOption("sec3");
     await student.locator("#register-email").fill(email);
     await student.locator("#register-password").fill(TEST_PASSWORD);

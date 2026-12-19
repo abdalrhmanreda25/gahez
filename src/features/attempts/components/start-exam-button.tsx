@@ -14,7 +14,7 @@ export function StartExamButton({ examId }: { examId: string }) {
   const [code, setCode] = useState("");
   return (
     <form
-      className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-end"
+      className="space-y-5 rounded-3xl border border-border bg-card p-6"
       onSubmit={(event) => {
         event.preventDefault();
         startTransition(async () => {
@@ -23,10 +23,13 @@ export function StartExamButton({ examId }: { examId: string }) {
         });
       }}
     >
-      <div className="space-y-1.5">
-        <label htmlFor="access-code" className="text-sm font-medium">
+      <div className="space-y-2">
+        <label htmlFor="access-code" className="block text-lg font-bold">
           كود الامتحان
         </label>
+        <p id="access-code-hint" className="text-sm text-muted-foreground">
+          اكتب الكود الذي أعطاه لك المدرس.
+        </p>
         <input
           id="access-code"
           dir="ltr"
@@ -35,13 +38,14 @@ export function StartExamButton({ examId }: { examId: string }) {
           spellCheck={false}
           maxLength={32}
           required
+          aria-describedby="access-code-hint"
           placeholder="ABC123"
           value={code}
           onChange={(event) => setCode(event.target.value.toUpperCase())}
-          className={`${inputClass} h-12 text-center font-mono text-lg tracking-[0.3em] sm:h-12 sm:w-44 sm:text-lg`}
+          className={`${inputClass} h-14 text-center text-2xl font-bold tracking-[0.3em] placeholder:font-normal placeholder:text-muted-foreground/50 sm:h-14 sm:text-2xl`}
         />
       </div>
-      <Button type="submit" className="h-12 w-full px-6 sm:w-auto" disabled={pending || code.trim() === ""}>
+      <Button type="submit" size="lg" className="h-12 w-full" disabled={pending || code.trim() === ""}>
         {pending ? "جارٍ البدء..." : "ابدأ الامتحان"}
       </Button>
     </form>

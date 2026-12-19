@@ -46,7 +46,7 @@ export function ConfirmAction({
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
-        className="w-[min(92vw,28rem)] rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-slate-900/40"
+        className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-slate-900/40"
       >
         <div className="space-y-4 p-6">
           <h2 id={titleId} className="text-lg font-bold">

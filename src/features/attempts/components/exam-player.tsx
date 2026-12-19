@@ -11,9 +11,20 @@ import { Button } from "@/components/ui/button";
 import { reportResult } from "@/lib/client/result";
 import { saveAnswerAction, submitAttemptAction } from "../actions";
 import { formatRemaining } from "../time";
+import { arabicCount } from "@/lib/arabic-count";
+import { BackLink } from "./back-link";
 import { FullscreenControl } from "./fullscreen-control";
 import type { AttemptView } from "../service";
 import { MixedText } from "@/components/feedback/mixed-text";
+
+type Verdict = "right" | "wrong" | "blank";
+
+/** One look per outcome, shared by the summary, the bubbles, and the questions. */
+const VERDICTS: Record<Verdict, { status: string; summary: string; text: string; bubble: string }> = {
+  right: { status: "إجابة صحيحة", summary: "صحيحة", text: "text-success", bubble: "border-success bg-success text-white" },
+  wrong: { status: "إجابة خاطئة", summary: "خاطئة", text: "text-destructive", bubble: "border-destructive bg-destructive text-white" },
+  blank: { status: "لم تُجب على هذا السؤال", summary: "بلا إجابة", text: "text-warning", bubble: "border-input bg-card text-foreground" },
+};
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -115,24 +126,24 @@ export function ExamPlayer({ view }: { view: AttemptView }) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="sticky top-16 z-20 -mx-4 space-y-3 border-b border-border/80 bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{view.examTitleAr}</p>
             <p className="text-xs text-muted-foreground">
-              {answeredCount} من {total} مُجاب
+              أجبت عن {answeredCount} من {total}
             </p>
           </div>
+          <FullscreenControl attemptId={view.attemptId} active={!locked} />
           <div
             role="timer"
             aria-live="off"
             aria-label={`الوقت المتبقي ${formatRemaining(remainingMs)}`}
-            className={`flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 font-mono text-lg font-bold tabular-nums ${timerTone}`}
+            className={`flex h-10 min-w-24 items-center justify-center gap-2 rounded-lg border border-current px-3 text-lg font-bold tabular-nums ${timerTone}`}
           >
             <Clock className="size-4" aria-hidden="true" />
-            {formatRemaining(remainingMs)}
+            <bdi dir="ltr">{formatRemaining(remainingMs)}</bdi>
           </div>
         </div>
-        <FullscreenControl attemptId={view.attemptId} active={!locked} />
         <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${total ? (answeredCount / total) * 100 : 0}%` }} />
         </div>
@@ -146,13 +157,13 @@ export function ExamPlayer({ view }: { view: AttemptView }) {
       {current && (
         <section aria-labelledby="question-title" className="space-y-4">
           <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <h2 id="question-title" className="font-bold text-foreground">
+            <h2 id="question-title" className="text-lg font-bold text-foreground">
               السؤال {index + 1} من {total}
             </h2>
-            <span>{current.points} درجة</span>
+            <span>{arabicCount(current.points, "point")}</span>
           </div>
           <div className="rounded-2xl border border-border bg-card p-5" dir="rtl" lang="ar">
-            <p className="text-base font-medium leading-loose text-foreground">
+            <p className="text-lg leading-loose font-medium text-foreground">
               <MixedText text={current.statementAr.trim() || current.statement} />
             </p>
             {current.mediaReferences.length > 0 && (
@@ -168,10 +179,11 @@ export function ExamPlayer({ view }: { view: AttemptView }) {
               return (
                 <label
                   key={option.id}
-                  className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition-colors ${
-                    isOn ? "border-primary bg-accent" : "border-border bg-card hover:bg-muted/50"
+                  className={`relative flex min-h-14 cursor-pointer items-center gap-4 rounded-xl border-2 px-4 py-3 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 ${
+                    isOn ? "border-primary bg-card" : "border-transparent bg-card ring-1 ring-border ring-inset hover:bg-muted/60"
                   } ${locked ? "cursor-not-allowed opacity-70" : ""}`}
                 >
+                  {/* The real radio covers the row. The bubble below shows its state, like shading an answer sheet. */}
                   <input
                     type="radio"
                     name={`q-${current.examQuestionId}`}
@@ -179,9 +191,14 @@ export function ExamPlayer({ view }: { view: AttemptView }) {
                     checked={isOn}
                     disabled={locked}
                     onChange={() => choose(current.examQuestionId, option.id)}
-                    className="size-5 accent-primary"
+                    className="absolute inset-0 size-full cursor-[inherit] opacity-0"
                   />
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold">
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-full border-2 font-bold transition-colors ${
+                      isOn ? "border-primary bg-primary text-primary-foreground" : "border-input text-foreground"
+                    }`}
+                  >
                     {"أبجدهوز"[optionIndex] ?? optionIndex + 1}
                   </span>
                   <MixedText className="flex-1" text={option.textAr.trim() || option.text} />
@@ -198,37 +215,13 @@ export function ExamPlayer({ view }: { view: AttemptView }) {
         </section>
       )}
 
-      <nav aria-label="أرقام الأسئلة" className="grid grid-cols-8 gap-2 sm:grid-cols-10">
-        {view.questions.map((q, i) => {
-          const answered = Boolean(selected[q.examQuestionId]);
-          return (
-            <button
-              key={q.examQuestionId}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-current={i === index ? "step" : undefined}
-              aria-label={`السؤال ${i + 1}${answered ? "، مُجاب" : "، غير مُجاب"}`}
-              className={`flex aspect-square items-center justify-center rounded-lg text-sm font-bold transition-colors ${
-                i === index
-                  ? "bg-foreground text-background"
-                  : answered
-                    ? "bg-accent text-accent-foreground"
-                    : "border border-border bg-card text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              {i + 1}
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="flex items-center justify-between gap-3 pt-2">
-        <Button type="button" variant="outline" className="h-12 px-4" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" className="h-12 text-base" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
           <ChevronRight className="size-4" aria-hidden="true" />
           السابق
         </Button>
         {index < total - 1 ? (
-          <Button type="button" className="h-12 px-4" onClick={() => setIndex((i) => i + 1)}>
+          <Button type="button" className="h-12 text-base" onClick={() => setIndex((i) => i + 1)}>
             التالي
             <ChevronLeft className="size-4" aria-hidden="true" />
           </Button>
@@ -238,7 +231,7 @@ export function ExamPlayer({ view }: { view: AttemptView }) {
             title="تسليم الامتحان؟"
             description={
               unansweredCount > 0
-                ? `لديك ${unansweredCount} سؤال بدون إجابة. بعد التسليم لا يمكن تعديل أي إجابة.`
+                ? `لم تُجب عن ${arabicCount(unansweredCount, "question")}. بعد التسليم لا يمكن تعديل أي إجابة.`
                 : "بعد التسليم لا يمكن تعديل أي إجابة. هل أنت متأكد؟"
             }
             confirmLabel="تسليم"
@@ -247,42 +240,103 @@ export function ExamPlayer({ view }: { view: AttemptView }) {
           />
         )}
       </div>
+
+      <section className="space-y-3 border-t border-border pt-6">
+        <h2 className="font-bold">ورقة إجابتك</h2>
+        <p className="text-sm text-muted-foreground">الدائرة المظللة سؤال أجبت عنه. اضغط على أي رقم لتنتقل إليه.</p>
+        <nav aria-label="أرقام الأسئلة" className="flex flex-wrap gap-2">
+          {view.questions.map((q, i) => {
+            const answered = Boolean(selected[q.examQuestionId]);
+            return (
+              <button
+                key={q.examQuestionId}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-current={i === index ? "step" : undefined}
+                aria-label={`السؤال ${i + 1}${answered ? "، مُجاب" : "، غير مُجاب"}`}
+                className={`flex size-10 items-center justify-center rounded-full border-2 text-sm font-bold tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                  answered ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card text-foreground hover:border-foreground"
+                } ${i === index ? "ring-2 ring-success ring-offset-2" : ""}`}
+              >
+                {i + 1}
+              </button>
+            );
+          })}
+        </nav>
+      </section>
     </div>
   );
 }
 
 function ResultPanel({ view, expired }: { view: AttemptView; expired: boolean }) {
   const { result } = view;
+  const paper = view.questions.map((q) => {
+    const mine = view.answers[q.examQuestionId];
+    const verdict = mine ? result?.verdicts[q.examQuestionId] : undefined;
+    const kind: Verdict = !mine ? "blank" : verdict ? "right" : "wrong";
+    return { q, mine, verdict, kind };
+  });
+  const count = (kind: Verdict) => paper.filter((p) => p.kind === kind).length;
+
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <section className="space-y-4 rounded-2xl border border-border bg-card p-6 text-center">
-        <p className="text-sm text-muted-foreground">{expired ? "انتهى الوقت وتم التسليم تلقائيًا" : "تم تسليم الامتحان"}</p>
-        <h1 className="text-xl font-bold">{view.examTitleAr}</h1>
-        {result?.score !== null && result?.score !== undefined ? (
-          <div className="space-y-1">
-            <p className="text-4xl font-bold tabular-nums">
-              {result.score} <span className="text-lg text-muted-foreground">/ {result.maxScore}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">{result.percentage}%</p>
+      <BackLink href={`/subjects/${view.subjectId}`}>امتحانات المادة</BackLink>
+      <section className="space-y-6 rounded-3xl border border-border bg-card p-6">
+        <div className="space-y-1 text-center">
+          <p className="text-sm text-muted-foreground">{expired ? "انتهى الوقت وتم التسليم تلقائيًا" : "تم تسليم الامتحان"}</p>
+          <h1 className="text-lg leading-relaxed font-bold">{view.examTitleAr}</h1>
+          {result?.score !== null && result?.score !== undefined ? (
+            <div className="pt-2">
+              <p className="text-5xl leading-tight font-bold tabular-nums">
+                <bdi dir="ltr">
+                  {result.score} <span className="text-2xl text-muted-foreground">/ {result.maxScore}</span>
+                </bdi>
+              </p>
+              <p className="text-muted-foreground tabular-nums">
+                <bdi dir="ltr">{result.percentage}%</bdi>
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">النتيجة غير متاحة الآن. سيعلنها المشرف.</p>
+          )}
+        </div>
+
+        {result && (
+          <div className="space-y-4 border-t border-border pt-5">
+            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+              {(["right", "wrong", "blank"] as const).map((kind) => (
+                <li key={kind} className="flex items-center gap-2">
+                  <span aria-hidden="true" className={`size-4 rounded-full border-2 ${VERDICTS[kind].bubble}`} />
+                  {VERDICTS[kind].summary} <span className="font-bold tabular-nums">{count(kind)}</span>
+                </li>
+              ))}
+            </ul>
+            <nav aria-label="انتقل إلى سؤال" className="flex flex-wrap justify-center gap-2">
+              {paper.map(({ q, kind }) => (
+                <a
+                  key={q.examQuestionId}
+                  href={`#q-${q.order}`}
+                  aria-label={`السؤال ${q.order}، ${VERDICTS[kind].status}`}
+                  className={`flex size-10 items-center justify-center rounded-full border-2 text-sm font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${VERDICTS[kind].bubble}`}
+                >
+                  {q.order}
+                </a>
+              ))}
+            </nav>
           </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">النتيجة غير متاحة الآن. سيعلنها المشرف.</p>
         )}
       </section>
 
-      <section className="space-y-4">
-        <h2 className="font-bold">إجاباتك</h2>
-        {view.questions.map((q) => {
-          const mine = view.answers[q.examQuestionId];
+      <section className="space-y-6">
+        <h2 className="text-xl font-bold">إجاباتك</h2>
+        {paper.map(({ q, mine, verdict, kind }) => {
           const right = result?.correct?.[q.examQuestionId];
           const correctIndex = right ? q.options.findIndex((o) => o.id === right) : null;
-          const verdict = mine ? result?.verdicts[q.examQuestionId] : undefined;
-          const status = !mine ? "لم تُجب على هذا السؤال" : verdict ? "إجابة صحيحة" : "إجابة خاطئة";
-          const tone = !mine ? "text-warning" : verdict ? "text-success" : "text-destructive";
           return (
-            <div key={q.examQuestionId} className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                السؤال {q.order} · <span className={`font-medium ${tone}`}>{status}</span>
+            <div key={q.examQuestionId} id={`q-${q.order}`} className="scroll-mt-24 space-y-3">
+              <p className="flex items-center gap-3">
+                <span className="font-bold">السؤال {q.order}</span>
+                <span className={`text-sm font-medium ${VERDICTS[kind].text}`}>{VERDICTS[kind].status}</span>
               </p>
               <QuestionPreview
                 statementAr={q.statementAr}
@@ -301,4 +355,3 @@ function ResultPanel({ view, expired }: { view: AttemptView; expired: boolean })
     </div>
   );
 }
-

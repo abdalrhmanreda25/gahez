@@ -48,17 +48,15 @@ export function FullscreenControl({ attemptId, active }: { attemptId: string; ac
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button type="button" variant="outline" size="sm" onClick={toggle} aria-pressed={isFull}>
-        {isFull ? <Minimize2 className="size-4" aria-hidden="true" /> : <Maximize2 className="size-4" aria-hidden="true" />}
-        {isFull ? "إنهاء ملء الشاشة" : "ملء الشاشة"}
+    <>
+      <Button type="button" variant="outline" size="icon" onClick={toggle} aria-label={isFull ? "إنهاء ملء الشاشة" : "ملء الشاشة"} title={isFull ? "إنهاء ملء الشاشة" : "ملء الشاشة"}>
+        {isFull ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
       </Button>
       {!isFull && exited && (
-        <p role="alert" className="text-xs text-warning">
+        <p role="alert" className="order-last basis-full text-xs text-warning">
           خرجت من ملء الشاشة. تم تسجيل ذلك لدى المشرف.
         </p>
       )}
-      {!isFull && !exited && <p className="text-xs text-muted-foreground">يُفضّل الامتحان في ملء الشاشة.</p>}
-    </div>
+    </>
   );
 }

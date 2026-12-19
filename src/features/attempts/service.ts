@@ -38,6 +38,7 @@ export interface ExamViewQuestion {
 export interface AttemptView {
   attemptId: string;
   examId: string;
+  subjectId: string;
   examTitle: string;
   examTitleAr: string;
   status: AttemptStatus;
@@ -366,6 +367,7 @@ export async function getAttemptView(db: Firestore, studentId: string, attemptId
   return {
     attemptId,
     examId,
+    subjectId: exam.subjectId,
     examTitle: exam.title,
     examTitleAr: exam.titleAr,
     status: attempt.status as AttemptStatus,
@@ -388,11 +390,13 @@ export async function listPublishedExams(db: Firestore, workspaceId: string, gra
     .filter((doc) => gradeOf(doc.data().grade) === grade)
     .map((doc) => ({
       id: doc.id,
+      subjectId: doc.data().subjectId as string,
       titleAr: doc.data().titleAr as string,
       title: doc.data().title as string,
       durationSeconds: doc.data().durationSeconds as number,
       questionCount: doc.data().questionCount as number,
       maxScore: doc.data().maxScore as number,
+      showScore: doc.data().showScoreAfterSubmit === true,
     }))
     .sort((a, b) => a.titleAr.localeCompare(b.titleAr, "ar"));
 }

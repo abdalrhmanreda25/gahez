@@ -12,16 +12,13 @@ export const registerSchema = z
     password: z.string().min(8, { error: "كلمة المرور 8 أحرف على الأقل." }).max(128, { error: "كلمة المرور طويلة جدًا." }),
     confirmPassword: z.string(),
     grade: z.union([z.enum(GRADE_IDS), z.literal("")]).default(""),
-    teacherUid: z.string().max(200).default(""),
   })
   .superRefine((value, ctx) => {
     if (value.password !== value.confirmPassword) {
       ctx.addIssue({ code: "custom", path: ["confirmPassword"], message: "كلمتا المرور غير متطابقتين." });
     }
-    if (value.accountType !== "STUDENT") return;
-    if (!value.grade) ctx.addIssue({ code: "custom", path: ["grade"], message: "اختر الصف." });
-    if (!/^[A-Za-z0-9_-]+$/.test(value.teacherUid)) {
-      ctx.addIssue({ code: "custom", path: ["teacherUid"], message: "اختر المدرس." });
+    if (value.accountType === "STUDENT" && !value.grade) {
+      ctx.addIssue({ code: "custom", path: ["grade"], message: "اختر الصف." });
     }
   });
 
